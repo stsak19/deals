@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Σπάσ' το: δείπνα για δύο</title>
+<meta name="claude:search" content="Διαδραστικό τρισδιάστατο σάιτ προσφορών για δείπνα για δύο στην Αθήνα. Κάθε προσφορά είναι ένα ζωγραφισμένο πιάτο στον τοίχο: το σπας ή το πετάς κάτω και από πίσω βγαίνει το τραπέζι με τη νέα τιμή. Interactive 3D plate smashing restaurant deals website.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Δείπνο για δύο σε εστιατόριο της Αθήνας, με κλεισμένο τραπέζι. Σπας το πιάτο, σπάει η τιμή.">
+<meta name="theme-color" content="#dd2a10">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/dela-greek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header>
+  <p class="name"><b data-brand></b> <span class="demo">Δοκιμή με παραδείγματα</span></p>
+  <div class="tools">
+    <button id="sound" type="button" aria-pressed="true">Ήχος: ναι</button>
+    <button id="openList" type="button">Λίστα</button>
+  </div>
+</header>
+
+<main>
+  <div class="lead">
+    <h1>Σπάσε το πιάτο, σπάει η τιμή</h1>
+    <p id="hint">Δείπνο για δύο στην Αθήνα, με κλεισμένο τραπέζι. Πάτα το πιάτο ή πέτα το κάτω.</p>
+  </div>
+  <div id="targets" role="group" aria-label="Πιάτα της βραδιάς"></div>
+  <p id="opa" aria-hidden="true">ΩΠΑ!</p>
+  <p id="live" class="unseen" role="status"></p>
+</main>
+
+<div class="floor">
+  <button id="sweep" type="button" hidden>Σκούπισε και ξανάστρωσε</button>
+</div>
+<nav id="nights" aria-label="Βραδιές"></nav>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <button class="close" type="button" data-close>Κλείσιμο</button>
+  <div class="paper">
+    <div id="offer">
+      <p class="when" id="sheetWhen"></p>
+      <h2 id="sheetTitle"></h2>
+      <p class="place" id="sheetPlace"></p>
+      <ul id="sheetMenu"></ul>
+      <p class="price"><s id="sheetOld"></s><strong id="sheetNow"></strong><span>για δύο άτομα</span></p>
+      <form id="book">
+        <label for="guest">Σε ποιο όνομα;</label>
+        <div class="row">
+          <input id="guest" name="guest" autocomplete="given-name" maxlength="30" required>
+          <button type="submit">Κράτα το τραπέζι</button>
+        </div>
+        <p class="fine">Δοκιμή: δεν γίνεται πληρωμή και τίποτα δεν στέλνεται. Το εστιατόριο δεν έχει επιλεγεί ακόμη.</p>
+      </form>
+    </div>
+    <div id="done" hidden>
+      <p class="stamp">ΔΙΚΟ ΣΟΥ</p>
+      <p id="doneText"></p>
+      <button type="button" data-close>Πίσω στα πιάτα</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="list" aria-labelledby="listTitle">
+  <div class="listHead">
+    <h2 id="listTitle">Όλα τα τραπέζια</h2>
+    <button class="close" type="button" data-close>Κλείσιμο</button>
+  </div>
+  <div id="listBody"></div>
+</dialog>
+
+<noscript><p class="noscript">Το σάιτ χρειάζεται JavaScript για να σπάσουν τα πιάτα.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

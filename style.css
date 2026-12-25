@@ -1,0 +1,149 @@
+@font-face { font-family: 'Dela Gothic One'; src: url(fonts/dela-greek.woff2) format('woff2'); font-display: swap; unicode-range: U+0370-03FF; }
+@font-face { font-family: 'Dela Gothic One'; src: url(fonts/dela-latin.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: Commissioner; src: url(fonts/commissioner-greek.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0370-03FF; }
+@font-face { font-family: Commissioner; src: url(fonts/commissioner-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+
+:root {
+  color-scheme: light;
+  --wall: #dd2a10;
+  --ink: #fff;
+  --paper: #fff;
+  --text: #14110f;
+  --display: 'Dela Gothic One', Impact, sans-serif;
+  --gap: clamp(16px, 2.4vw, 36px);
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--wall); color: var(--ink); font: 500 17px/1.45 Commissioner, system-ui, sans-serif; transition: color .3s, background-color .3s; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+h1, h2, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+[hidden] { display: none !important; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+
+header { position: fixed; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px var(--gap); pointer-events: none; }
+.name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; }
+.name b { font: 400 24px/1 var(--display); }
+.tools { display: flex; gap: 4px; pointer-events: auto; margin-right: -12px; }
+.tools button { white-space: nowrap; min-height: 44px; padding: 0 12px; font-weight: 650; border-radius: 22px; }
+.tools button:hover { background: var(--ink); color: var(--wall); }
+
+.lead { position: fixed; z-index: 1; top: 66px; left: var(--gap); right: var(--gap); pointer-events: none; display: flex; gap: 10px 40px; align-items: end; justify-content: space-between; }
+h1 { font: clamp(27px, 3.4vw, 54px)/1.02 var(--display); white-space: nowrap; }
+#hint { max-width: 40ch; text-wrap: pretty; }
+
+#targets button { position: fixed; z-index: 1; padding: 0; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+#targets button:focus-visible { outline-width: 6px; }
+
+#opa { position: fixed; z-index: 1; inset: 0; display: grid; place-content: center; font: min(25vw, 60vh)/1 var(--display); color: var(--ink); pointer-events: none; visibility: hidden; }
+#opa.on { animation: opa 1.5s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes opa {
+  0% { visibility: visible; transform: scale(.1) rotate(-24deg); }
+  25%, 72% { visibility: visible; transform: scale(1) rotate(-7deg); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  100% { visibility: visible; transform: translateY(120vh) rotate(18deg); }
+}
+
+.floor { position: fixed; z-index: 2; inset: auto var(--gap) 92px; display: flex; justify-content: space-between; align-items: center; min-height: 44px; pointer-events: none; }
+.demo { font-size: 14px; }
+#sweep { pointer-events: auto; min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--ink); color: var(--wall); font-weight: 700; margin-left: auto; }
+#sweep:active { transform: scale(.96); }
+
+#nights { position: fixed; z-index: 2; inset: auto 0 0; display: flex; height: 80px; align-items: end; }
+#nights button { flex: 1; height: 64px; padding: 0 clamp(8px, 1.4vw, 20px); background: var(--c); color: var(--i); text-align: left; display: flex; align-items: center; gap: 8px; transition: height .25s cubic-bezier(.2, 1.6, .4, 1), flex-grow .25s; }
+#nights button:hover { height: 70px; }
+#nights button[aria-current] { height: 80px; flex-grow: 1.5; }
+#nights button:focus-visible { outline-color: var(--i); outline-offset: -8px; }
+#nights b { font: 400 clamp(15px, 1.7vw, 25px)/1 var(--display); }
+#nights span { font-weight: 700; }
+#nights i { margin-left: auto; font-style: normal; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+#nights .short { display: none; }
+
+dialog { border: 0; padding: 0; color: var(--text); background: none; max-width: none; max-height: none; }
+dialog::backdrop { background: color-mix(in srgb, var(--wall) 72%, transparent); }
+.close { min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--text); color: #fff; font-weight: 700; }
+
+/* Το χαρτί της παραγγελίας: καρό τραπεζομάντηλο πάνω, σκισμένο κάτω */
+#sheet { margin: auto; width: min(540px, 100vw - 24px); max-height: 100dvh; overflow: auto; overflow-x: clip; padding: 8px 0 20px; scrollbar-width: none; }
+#sheet[open] { animation: land .42s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes land { from { transform: translateY(-110vh) rotate(-16deg); } }
+#sheet .close { position: absolute; z-index: 1; top: 20px; right: 14px; }
+.paper {
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--wall) 55%, transparent) 0 18px, transparent 18px 36px) 0 0 / 100% 72px no-repeat,
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--wall) 55%, transparent) 0 18px, transparent 18px 36px) 0 0 / 100% 72px no-repeat,
+    var(--paper);
+  padding: 100px clamp(20px, 6vw, 40px) 46px;
+  --t: 18px;
+  mask: conic-gradient(from 135deg at top, #000 90deg, #0000 0) 50% 100% / var(--t) calc(var(--t) / 2) repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--t) / 2 + .5px) no-repeat;
+  mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 9px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 100% / 18px 9px repeat-x;
+}
+.when { font-weight: 700; }
+#sheet h2 { font: clamp(27px, 6.4vw, 38px)/1.06 var(--display); margin: 6px 0 8px; text-wrap: balance; }
+#sheet ul { margin: 18px 0; padding: 0; list-style: none; border-top: 2px solid var(--text); }
+#sheet li { padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--text) 22%, transparent); }
+.price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; font-family: var(--display); }
+.price s { font-size: 26px; color: #5c5550; text-decoration: 3px line-through #d81e06; }
+.price strong { font-size: 68px; font-weight: 400; line-height: 1; }
+.price span { font: 500 17px Commissioner, sans-serif; }
+form { margin-top: 18px; }
+label { font-weight: 700; }
+.row { display: flex; gap: 8px; margin: 6px 0 12px; }
+input { flex: 1; height: 52px; padding: 0 14px; border: 2px solid var(--text); border-radius: 0; background: #fff; font-size: 18px; user-select: text; -webkit-user-select: text; }
+.row button, #done button { height: 52px; padding: 0 20px; background: var(--text); color: #fff; font-weight: 700; flex: none; }
+.row button:active, #done button:active { transform: scale(.97); }
+dialog :focus-visible { outline-color: var(--text); }
+.fine { font-size: 14px; color: #5c5550; }
+#done { text-align: center; }
+.stamp { display: inline-block; font: clamp(30px, 8.6vw, 62px)/1 var(--display); white-space: nowrap; color: #d81e06; border: 7px solid; padding: 16px 20px; margin: 22px 0 30px; transform: rotate(-8deg); animation: stamp .3s cubic-bezier(.3, 0, .6, 1) both .1s; }
+@keyframes stamp { from { transform: rotate(-20deg) scale(3.4); opacity: 0; } }
+#done button { margin-top: 24px; }
+
+#list { width: 100vw; height: 100dvh; background: #fff; overflow: auto; }
+.listHead { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px var(--gap); background: #fff; }
+.listHead h2 { font: clamp(24px, 4vw, 42px)/1 var(--display); }
+#listBody section { background: var(--c); color: var(--i); padding: 26px var(--gap) 34px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 14px 32px; }
+#listBody h3 { font: 400 clamp(24px, 3vw, 40px)/1.05 var(--display); margin: 0; }
+#listBody ul { margin: 0; padding: 0; list-style: none; }
+#listBody li button { width: 100%; min-height: 60px; padding: 10px 0; text-align: left; display: grid; grid-template-columns: 60px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; border-bottom: 2px solid currentColor; }
+#listBody li button:hover { padding-left: 12px; }
+#listBody li button:focus-visible { outline-color: currentColor; }
+#listBody small { display: block; font-size: 15px; }
+#listBody b { font: 400 25px var(--display); }
+.flat { overflow: auto; }
+
+.noscript { position: fixed; inset: 40% 24px auto; text-align: center; }
+
+@media (max-width: 760px), (max-aspect-ratio: 17/20) {
+  header { padding-top: 8px; }
+  .lead { top: 62px; display: block; }
+  h1 { font-size: clamp(25px, 7.2vw, 46px); white-space: normal; text-wrap: balance; }
+  #hint { margin-top: 6px; font-size: 16px; }
+  .floor { bottom: 82px; }
+  .demo { font-size: 13px; line-height: 1.25; }
+  #nights { height: 72px; }
+  #nights button { height: 58px; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; }
+  #nights button:hover { height: 58px; }
+  #nights button[aria-current] { height: 72px; }
+  #nights .long, #nights i { display: none; }
+  #nights .short { display: inline; }
+  #listBody section { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .name b { font-size: 20px; }
+  .tools button { padding: 0 9px; font-size: 15px; }
+  .row { flex-direction: column; }
+  .row button, .row input { flex: none; width: 100%; }
+  #listBody li button { grid-template-columns: 50px minmax(0, 1fr) auto auto; gap: 10px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .lead { top: 48px; } #hint, .demo { display: none; }
+  .floor { bottom: 62px; }
+  #nights { height: 54px; } #nights button, #nights button:hover { height: 44px; } #nights button[aria-current] { height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition: none !important; }
+  #opa.on { animation: none; }
+}
