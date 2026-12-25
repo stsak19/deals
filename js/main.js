@@ -1,4 +1,4 @@
-// Η κράτηση γίνεται όλη στην ίδια κάρτα: άτομα, βραδιά, τραπέζι, όνομα.
+// Η κράτηση γίνεται όλη στο ίδιο σημείο: άτομα, βραδιά, τραπέζι, όνομα.
 import { BRAND, NIGHTS, FIRST_NIGHT, PARTIES, menuFor } from './data.js';
 
 const $ = (id) => document.getElementById(id);
@@ -71,8 +71,8 @@ function bookingView() {
     make('button', { type: 'button', className: 'back', textContent: 'Άλλο τραπέζι', onclick: back }),
     make('h2', { tabIndex: -1, textContent: deal.title }),
     make('p', { className: 'when', textContent: `${deal.place}, ${night.dateText} στις ${deal.time}` }),
-    make('p', { className: 'menu', textContent: menuFor(deal, people).map((line, i) => (i ? line[0].toLocaleLowerCase('el') + line.slice(1) : line)).join(', ') }),
-    make('p', { className: 'sum' }, `${people} άτομα με €${deal.now} το άτομο: `, make('b', { textContent: `€${deal.now * people}` })),
+    make('ul', { className: 'menu' }, ...menuFor(deal, people).map((line) => make('li', { textContent: line }))),
+    make('p', { className: 'sum' }, make('span', { textContent: `${people} άτομα με €${deal.now} το άτομο` }), make('b', { textContent: `€${deal.now * people}` })),
     form,
   ];
 }
