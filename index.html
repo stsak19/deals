@@ -2,10 +2,10 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<title>Στρωμένο: κλεισμένα δείπνα στην Αθήνα</title>
-<meta name="claude:search" content="Σελίδα για προπληρωμένα δείπνα σε εστιατόρια της Αθήνας, για παρέες 2 έως 8 ατόμων. Διαλέγεις άτομα, βραδιά και ώρα, βλέπεις διαθέσιμα τραπέζια με μενού και τιμή και κάνεις δοκιμαστική κράτηση. Στην κορυφή ένα τρισδιάστατο στρωμένο τραπέζι, σε μπορντό και λευκό, αλλάζει μέγεθος και καρέκλες με την παρέα και φως με την ώρα. Restaurant deals and booking landing page.">
+<title>Στρωμένο: κλεισμένα τραπέζια στην Αθήνα</title>
+<meta name="claude:search" content="Σελίδα για προπληρωμένα τραπέζια σε εστιατόρια της Αθήνας, για παρέες 2 έως 8 ατόμων. Διαλέγεις σε στάδια άτομα, ημέρα, ώρα και τραπέζι και κάνεις δοκιμαστική κράτηση. Στην κορυφή ένα τρισδιάστατο στρωμένο τραπέζι, σε μπορντό και λευκό, αλλάζει μέγεθος και καρέκλες με την παρέα και φως με την ώρα. Restaurant deals and booking landing page.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Προπληρωμένα δείπνα για παρέες 2 έως 8 ατόμων σε εστιατόρια της Αθήνας, με συγκεκριμένη ημέρα, ώρα και τελική τιμή.">
+<meta name="description" content="Προπληρωμένα γεύματα και δείπνα για παρέες 2 έως 8 ατόμων σε εστιατόρια της Αθήνας, με συγκεκριμένη ημέρα, ώρα και τελική τιμή.">
 <meta name="theme-color" content="#431021">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,13 +28,12 @@
   <main class="intro" id="top">
     <div class="say">
       <h1>Το τραπέζι&nbsp;σας, κλεισμένο και&nbsp;πληρωμένο</h1>
-      <p>Δείπνα στην Αθήνα, σε χαμηλότερη τιμή.</p>
+      <p>Τραπέζια στην Αθήνα, σε χαμηλότερη τιμή.</p>
     </div>
     <div id="spot"></div>
     <div class="booking" id="booking">
-      <div class="ask party"><span id="partyLabel">Πόσοι θα είστε;</span><div id="parties" role="group" aria-labelledby="partyLabel"></div></div>
-      <div class="ask nights"><span id="nightLabel">Ποια βραδιά;</span><div id="nights" role="group" aria-labelledby="nightLabel"></div></div>
-      <div id="step" aria-live="polite"></div>
+      <ol class="steps" id="steps" aria-label="Στάδια κράτησης"></ol>
+      <div id="step"></div>
     </div>
   </main>
 </div>
@@ -52,7 +51,7 @@
 <section class="restaurants" id="restaurants">
   <h2>Έχετε εστιατόριο με ήσυχες καθημερινές;</h2>
   <div>
-    <p>Εσείς ορίζετε ποιες βραδιές, πόσα τραπέζια και ποιο μενού. Εμείς φέρνουμε πελάτες που έχουν ήδη πληρώσει.</p>
+    <p>Εσείς ορίζετε ποιες ώρες, πόσα τραπέζια και ποιο μενού. Εμείς φέρνουμε πελάτες που έχουν ήδη πληρώσει.</p>
     <p>Οι πρώτες συνεργασίες ξεκινούν από μία περιοχή της Αθήνας.</p>
   </div>
 </section>

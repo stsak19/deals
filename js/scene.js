@@ -100,6 +100,16 @@ class Cloth {
 
 const foldsFor = ({ half: [a, b] }) => Math.round((a + b) * 6.5);
 
+// Το φως μέσα στη μέρα: μεσημέρι, απόγευμα, χρυσή ώρα, σούρουπο, νύχτα. from είναι η θέση του ήλιου (ή του φεγγαριού).
+const DAYLIGHT = [
+  { hour: 12, color: '#fff6e8', sun: 5.4, ambient: 1.9, room: 0.85, fill: 1.15, candle: 0, from: [-3.2, 8.4, -2.6] },
+  { hour: 15, color: '#ffe8c4', sun: 5.2, ambient: 1.5, room: 0.7, fill: 1, candle: 0.1, from: [-5.2, 7.4, -2.6] },
+  { hour: 18, color: '#ffbd7d', sun: 4.8, ambient: 1.1, room: 0.55, fill: 0.9, candle: 0.5, from: [-6.5, 6.4, -2.2] },
+  { hour: 19.5, color: '#ff8e6a', sun: 3.2, ambient: 0.85, room: 0.42, fill: 0.75, candle: 1.5, from: [-7, 5.7, -2.2] },
+  { hour: 21, color: '#8a94dc', sun: 1.4, ambient: 0.6, room: 0.32, fill: 0.62, candle: 2.7, from: [-6.5, 6.4, -2.2] },
+  { hour: 23, color: '#6f8fe6', sun: 0.8, ambient: 0.36, room: 0.22, fill: 0.5, candle: 3.8, from: [-4.6, 7.4, -3.2] },
+].map((key) => ({ ...key, color: new THREE.Color(key.color), from: new THREE.Vector3(...key.from) }));
+
 export class TableScene {
   // canvas γεμίζει το hero, spot είναι ο χώρος όπου πρέπει να κάθεται το τραπέζι
   constructor(canvas, spot) {
@@ -116,7 +126,7 @@ export class TableScene {
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 60);
     this.look = new THREE.Vector2();
     this.turn = new THREE.Vector2();
-    this.evening = this.eveningGoal = 0.3;
+    this.hour = this.hourGoal = 19;
 
     this.buildRoom();
     this.buildTable();
@@ -283,8 +293,7 @@ export class TableScene {
     for (const y of [-1, 1]) add(8, 0.09, 0, y);
     for (const x of [-11.7, 11.7]) add(20, 44, x, 0);
     for (const y of [-12.2, 12.2]) add(44, 20, 0, y);
-    frame.position.copy(this.sun.position).multiplyScalar(0.62);
-    frame.lookAt(0, 0, 0);
+    this.frameShadow = frame;
     this.scene.add(frame);
   }
 
@@ -375,8 +384,8 @@ export class TableScene {
     this.dirty = true;
   }
 
-  // 0 είναι η αρχή της βραδιάς, 1 το τέλος
-  setEvening(value) { this.eveningGoal = value; this.dirty = true; }
+  // Η ώρα της ημέρας, από 12 έως 23. Το φως περνάει από όλες τις ενδιάμεσες ώρες.
+  setHour(hour) { this.hourGoal = hour; this.dirty = true; }
 
   layout() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
@@ -405,10 +414,9 @@ export class TableScene {
     this.dirty = false;
     this.stepMove(Math.min(0.05, time - (this.last ?? time)));
     this.last = time;
-    const ease = calm.matches ? 1 : 0.06;
-    this.evening += (this.eveningGoal - this.evening) * ease;
+    this.hour += (this.hourGoal - this.hour) * (calm.matches ? 1 : 0.045);
     if (!calm.matches) this.turn.lerp(this.look, 0.04);
-    this.light(this.evening, calm.matches ? 0 : time);
+    this.light(this.hour, calm.matches ? 0 : time);
     this.draw();
   }
 
@@ -420,14 +428,21 @@ export class TableScene {
     this.renderer.render(this.scene, this.camera);
   }
 
-  light(k, time) {
+  light(hour, time) {
+    let i = 1;
+    while (i < DAYLIGHT.length - 1 && DAYLIGHT[i].hour < hour) i++;
+    const a = DAYLIGHT[i - 1], b = DAYLIGHT[i];
+    const k = THREE.MathUtils.smoothstep(hour, a.hour, b.hour);
     const flicker = 1 + Math.sin(time * 9) * 0.03 + Math.sin(time * 23.7) * 0.02;
-    this.sun.color.set('#ffc48a').lerp(new THREE.Color('#7f9be0'), THREE.MathUtils.smoothstep(k, 0.25, 0.9));
-    this.sun.intensity = THREE.MathUtils.lerp(4.6, 0.9, THREE.MathUtils.smoothstep(k, 0, 0.8));
-    this.ambient.intensity = THREE.MathUtils.lerp(1.1, 0.42, k);
-    this.scene.environmentIntensity = THREE.MathUtils.lerp(0.55, 0.26, k);
-    this.fill.intensity = THREE.MathUtils.lerp(0.9, 0.55, k);
-    this.candleLight.intensity = THREE.MathUtils.lerp(0.5, 3.4, k) * flicker;
+    this.sun.color.lerpColors(a.color, b.color, k);
+    this.sun.intensity = mix(a.sun, b.sun, k);
+    this.sun.position.lerpVectors(a.from, b.from, k).setLength(9.4);
+    this.frameShadow.position.copy(this.sun.position).multiplyScalar(0.62);
+    this.frameShadow.lookAt(0, 0, 0);
+    this.ambient.intensity = mix(a.ambient, b.ambient, k);
+    this.scene.environmentIntensity = mix(a.room, b.room, k);
+    this.fill.intensity = mix(a.fill, b.fill, k);
+    this.candleLight.intensity = mix(a.candle, b.candle, k) * flicker;
     this.flame.scale.set(1, flicker * 1.05, 1);
     this.flame.rotation.z = Math.sin(time * 3.1) * 0.05;
   }

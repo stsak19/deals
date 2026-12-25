@@ -53,30 +53,43 @@ h1 { font-size: clamp(32px, 3vw, 46px); line-height: 1.06; }
 /* Η κράτηση: όλα τα βήματα γίνονται εδώ, χωρίς αλλαγή σελίδας */
 .booking { grid-area: booking; color: var(--ink); scroll-margin-top: 16px; }
 .hero .booking :focus-visible { outline-color: var(--wine); }
-.ask { display: grid; grid-template-columns: 136px minmax(0, 1fr); align-items: center; gap: 16px; }
-.ask > span, .booking h2 { font: 650 18px/1.3 Commissioner, sans-serif; letter-spacing: 0; }
-.ask div { display: flex; justify-content: space-between; gap: 6px; }
-.ask button { flex: 1; border-radius: 8px; font-variant-numeric: tabular-nums; transition: background-color .15s; }
-.ask button:not([aria-pressed=true]):hover { background: var(--blush); }
-.ask [aria-pressed=true] { background: var(--wine); color: #fff; }
-.party button { height: 46px; font-size: 19px; font-weight: 600; }
-.nights { margin-top: 8px; }
-.nights button { min-height: 58px; padding: 4px 2px; line-height: 1.2; }
-.nights button span { display: block; font-size: 15px; }
-.nights b { font-weight: 650; font-size: 20px; }
-.nights button .short { display: none; }
+.booking h2 { font: 650 25px/1.2 Commissioner, sans-serif; letter-spacing: 0; }
 
-#step { margin-top: clamp(12px, 2.4svh, 24px); padding-top: clamp(12px, 2.4svh, 24px); border-top: 1px solid var(--line); scroll-margin-top: 0; }
+.steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.steps[hidden] { display: none; }
+.steps button { width: 100%; min-height: 54px; padding: 8px 0 0; border-top: 4px solid var(--line); text-align: left; line-height: 1.25; font-size: 15px; color: var(--soft); white-space: nowrap; transition: border-color .2s; }
+.steps button:disabled { cursor: default; }
+.steps button:not(:disabled) { border-color: var(--wine); }
+.steps button:not(:disabled):hover span { text-decoration: underline; text-underline-offset: 3px; }
+.steps [aria-current] { color: var(--wine); font-weight: 650; }
+.steps b { display: block; min-height: 1.25em; font-size: 17px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+#step { margin-top: clamp(10px, 2.6svh, 28px); min-height: 330px; display: flex; flex-direction: column; }
+.pick { display: grid; gap: 10px; margin-top: clamp(12px, 2.2svh, 22px); }
+.pick button { border: 1px solid var(--line); border-radius: 8px; font-variant-numeric: tabular-nums; transition: background-color .15s, border-color .15s; }
+.pick button:not([aria-pressed=true]):not(:disabled):hover { background: var(--blush); border-color: #c9a9b2; }
+.pick [aria-pressed=true] { background: var(--wine); border-color: var(--wine); color: #fff; }
+.pick button:disabled { color: #a08a91; background: #faf7f8; cursor: not-allowed; }
+.people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.people button { min-height: clamp(86px, 13svh, 116px); line-height: 1.15; }
+.people b { display: block; font-size: 36px; font-weight: 600; }
+.days { gap: 8px; }
+.days button { min-height: clamp(46px, 7svh, 60px); padding: 0 18px; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+.days b { font-size: 18px; font-weight: 600; }
+.part { display: grid; grid-template-columns: 92px repeat(4, minmax(0, 1fr)); gap: 10px; align-items: center; }
+.part button { min-height: clamp(52px, 8svh, 68px); font-size: 19px; font-weight: 600; }
+.move { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 16px; }
+.move .primary { margin-left: auto; min-width: 170px; }
+.back { min-height: 44px; padding: 0 8px; margin-left: -8px; color: var(--wine); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 #step h2:focus { outline: 0; }
-#step h2:has(+ .offer) { margin-bottom: 6px; }
+#step h2 + .offer, .notice + .offer { margin-top: 8px; }
 .notice { margin: 4px 0 6px; color: var(--wine); font-weight: 500; }
-.offer { width: calc(100% + 28px); margin: 0 -14px; padding: 6px 14px; min-height: clamp(60px, 9svh, 84px); display: grid; grid-template-columns: 62px minmax(0, 1fr) auto auto; gap: 16px; align-items: center; text-align: left; line-height: 1.3; }
+.offer { width: calc(100% + 28px); margin: 0 -14px; padding: 6px 14px; min-height: clamp(60px, 9svh, 84px); display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; text-align: left; line-height: 1.3; }
 .offer + .offer { box-shadow: 0 -1px var(--line); }
 .offer:hover { background: var(--blush); }
 .offer:active { background: #efdde2; }
 .go { padding: 9px 16px; border: 1px solid var(--wine); border-radius: 6px; color: var(--wine); font-weight: 600; font-size: 16px; }
 .offer:hover .go, .offer:focus-visible .go { background: var(--wine); color: #fff; }
-.time { font-weight: 600; font-size: 21px; color: var(--wine); font-variant-numeric: tabular-nums; }
 .what strong { display: block; font-size: 17px; font-weight: 600; }
 .offer small { font-size: 15px; color: var(--soft); }
 .cost { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -84,10 +97,10 @@ h1 { font-size: clamp(32px, 3vw, 46px); line-height: 1.06; }
 .cost s { color: var(--soft); font-size: 16px; margin-right: 4px; }
 .cost b { font-size: 23px; font-weight: 650; line-height: 1.15; }
 
-.booking #step h2:not(:has(+ .offer, + .notice)) { font-size: 25px; line-height: 1.2; }
-.back { float: right; min-height: 44px; margin: -7px -8px 0 12px; padding: 0 8px; color: var(--wine); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.top .back { margin: -10px -8px -10px 0; flex: none; }
 .when { margin-top: 4px; color: var(--soft); }
-.menu { clear: both; list-style: none; padding: 0; margin: clamp(12px, 2.4svh, 24px) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; line-height: 1.4; }
+.menu { list-style: none; padding: 0; margin: clamp(12px, 2.4svh, 24px) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; line-height: 1.4; }
 .sum { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-block: 1px solid var(--line); }
 .sum b { font-size: 30px; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; }
 form { display: grid; gap: 8px; margin-top: clamp(12px, 2.4svh, 24px); }
@@ -98,7 +111,7 @@ form input { flex: 1; height: 52px; padding: 0 14px; border: 1px solid #a98b94; 
 dl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px 16px; margin: 20px 0; padding: 18px 0; border-block: 1px solid var(--line); }
 dt { color: var(--soft); }
 dd { margin: 0; font-weight: 600; }
-#step > .primary { margin-top: 18px; }
+#step > .primary { margin-top: 18px; align-self: flex-start; }
 
 section { padding: clamp(56px, 8vw, 104px) var(--side); }
 .how { background: var(--blush); }
@@ -113,19 +126,16 @@ footer { background: var(--deep); color: #f3dfe4; padding: 34px var(--side); dis
 footer b { font-size: 23px; color: #fff; }
 
 @media (max-width: 1320px) {
-  .ask { grid-template-columns: 130px minmax(0, 1fr); gap: 10px; }
-  .nights button span { font-size: 14px; }
   .offer { gap: 12px; }
   .go { padding-inline: 11px; font-size: 15px; }
 }
-/* Χαμηλές οθόνες φορητών: και τα πέντε τραπέζια χωράνε χωρίς κύλιση */
+/* Χαμηλές οθόνες φορητών: κάθε στάδιο χωράει χωρίς κύλιση */
 @media (min-width: 961px) and (max-height: 800px) {
   header { padding-block: 8px; }
   .say p { margin-top: 6px; }
-  .party button { height: 44px; }
-  .nights { margin-top: 4px; }
-  .nights button { min-height: 52px; }
-  .offer { min-height: 56px; padding-block: 4px; }
+  .offer { min-height: 54px; padding-block: 3px; }
+  .days { gap: 6px; }
+  .move { padding-top: 10px; }
   dl { margin: 12px 0; padding: 12px 0; }
 }
 @media (max-width: 960px) {
@@ -146,13 +156,19 @@ footer b { font-size: 23px; color: #fff; }
   header { padding-block: 10px; }
   nav a:not(:first-child) { display: none; }
   .booking { padding-block: 18px 24px; }
-  .ask { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .nights { margin-top: 14px; }
-  .nights button .long { display: none; }
-  .nights button .short { display: block; }
+  .steps button { font-size: 13px; letter-spacing: -.01em; }
+  #step { min-height: 0; margin-top: 14px; }
+  .days { gap: 6px; }
+  .days button { padding: 0 14px; min-height: 48px; }
+  .days .each { display: none; }
+  .steps b { font-size: 16px; }
+  .people button { min-height: 78px; }
+  .people b { font-size: 30px; }
+  .part { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px; }
+  .part span { grid-column: 1 / -1; }
+  .part button { min-height: 48px; font-size: 18px; }
   h1 { font-size: 7.3vw; }
-  .offer { gap: 12px; grid-template-columns: 54px minmax(0, 1fr) auto auto; }
-  .time { font-size: 19px; }
+  .offer { gap: 12px; }
   .menu { grid-template-columns: minmax(0, 1fr); }
   dl { grid-template-columns: 84px minmax(0, 1fr); }
   .go { padding: 0 9px 2px; font-size: 22px; line-height: 1.3; }
