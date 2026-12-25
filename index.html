@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="el">
+<html lang="el" data-version="396f355c2c">
 <head>
 <meta charset="utf-8">
 <title>Στρωμένο: κλεισμένα τραπέζια στην Αθήνα</title>
@@ -9,8 +9,21 @@
 <meta name="theme-color" content="#431021">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<link rel="stylesheet" href="style.css?v=396f355c2c">
+<script type="importmap">{ "imports": {
+  "three": "./vendor/three.module.js",
+  "./js/data.js": "./js/data.js?v=396f355c2c",
+  "./js/scene.js": "./js/scene.js?v=396f355c2c"
+} }</script>
+<script>
+// Αν ο browser κράτησε παλιά σελίδα, τη φέρνει ξανά μία φορά
+fetch(location.pathname, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '')).then((html) => {
+  const latest = new DOMParser().parseFromString(html, 'text/html').documentElement.dataset.version;
+  if (!latest || latest === document.documentElement.dataset.version || sessionStorage.getItem('version') === latest) return;
+  sessionStorage.setItem('version', latest);
+  location.reload();
+}).catch(() => {});
+</script>
 </head>
 <body>
 <a class="skip" href="#booking">Στην κράτηση</a>
@@ -60,6 +73,6 @@
   <b data-brand></b>
   <p>Σελίδα παρουσίασης σε δοκιμαστική λειτουργία. Οι προσφορές είναι παραδείγματα.</p>
 </footer>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=396f355c2c"></script>
 </body>
 </html>
