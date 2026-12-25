@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="el" data-shop="restaurant" data-version="a943ee1934">
+<html lang="el" data-shop="restaurant" data-version="659045c3a4">
 <head>
 <meta charset="utf-8">
-<title>Στρωμένο: εστιατόριο, φούρνος, καφές και γλυκό στην Αθήνα</title>
-<meta name="claude:search" content="Σελίδα για προπληρωμένες κρατήσεις σε εστιατόρια, φούρνους, καφετέριες και ζαχαροπλαστεία της Αθήνας. Με slide αλλάζεις μαγαζί και τρισδιάστατη σκηνή, και σε στάδια διαλέγεις ποσότητα, ημέρα, ώρα και προσφορά για δοκιμαστική κράτηση. Restaurant, bakery, cafe and patisserie deals booking landing page.">
+<title>Στρωμένο για καταστήματα: πελάτες στις ήσυχες ώρες</title>
+<meta name="claude:search" content="Σελίδα για καταστηματάρχες στην Αθήνα: εστιατόριο, φούρνος, καφετέρεια, ζαχαροπλαστείο ή άλλο μαγαζί. Σε στάδια στήνουν μια δοκιμαστική προσφορά (άτομα, ημέρα, ώρα, μενού) και βλέπουν το κουπόνι του πελάτη. Landing page for shop owners, deals and coupons.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Προπληρωμένες κρατήσεις σε εστιατόρια, φούρνους, καφετέριες και ζαχαροπλαστεία της Αθήνας, με συγκεκριμένη ημέρα, ώρα και τελική τιμή.">
+<meta name="description" content="Για καταστηματάρχες: στήστε μια προσφορά για τις ήσυχες ώρες σας και δείτε το κουπόνι που θα πάρει ο πελάτης.">
 <meta name="theme-color" content="#431021">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=a943ee1934">
+<link rel="stylesheet" href="style.css?v=659045c3a4">
 <script type="importmap">{ "imports": {
   "three": "./vendor/three.module.js",
-  "./js/data.js": "./js/data.js?v=a943ee1934",
-  "./js/scene.js": "./js/scene.js?v=a943ee1934",
-  "./js/stages.js": "./js/stages.js?v=a943ee1934"
+  "./js/data.js": "./js/data.js?v=659045c3a4",
+  "./js/scene.js": "./js/scene.js?v=659045c3a4",
+  "./js/stages.js": "./js/stages.js?v=659045c3a4"
 } }</script>
 <script>
 // Αν ο browser κράτησε παλιά σελίδα, τη φέρνει ξανά μία φορά
@@ -27,57 +27,59 @@ fetch(location.pathname, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '
 </script>
 </head>
 <body>
-<a class="skip" href="#booking">Στην κράτηση</a>
+<a class="skip" href="#booking">Στήστε μια προσφορά</a>
 
 <div class="hero">
   <canvas id="scene" aria-hidden="true"></canvas>
   <header>
     <a class="brand" href="#top" data-brand></a>
     <nav aria-label="Κύριο μενού">
-      <a href="#booking">Κράτηση</a>
+      <a href="#booking">Στήστε προσφορά</a>
       <a href="#how">Πώς λειτουργεί</a>
-      <a href="#partners">Για καταστήματα</a>
+      <a href="#control">Τι ορίζετε εσείς</a>
     </nav>
   </header>
   <main class="intro" id="top">
     <div class="say">
-      <h1 id="title">Το τραπέζι&nbsp;σας, κλεισμένο και&nbsp;πληρωμένο</h1>
-      <p id="note">Στην Αθήνα, σε χαμηλότερη τιμή.</p>
+      <h1 id="title">Γεμίστε τα&nbsp;άδεια τραπέζια του εστιατορίου&nbsp;σας</h1>
+      <p id="note">Στήστε μια προσφορά και δείτε το κουπόνι της.</p>
     </div>
     <div id="spot">
-      <div class="shops" id="shops" role="group" aria-label="Διαλέξτε μαγαζί"></div>
+      <div class="shops" id="shops" role="group" aria-label="Τι μαγαζί έχετε"></div>
       <button class="arrow" id="before" type="button" aria-label="Προηγούμενο μαγαζί"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="arrow" id="after" type="button" aria-label="Επόμενο μαγαζί"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="booking" id="booking">
-      <ol class="steps" id="steps" aria-label="Στάδια κράτησης"></ol>
+      <ol class="steps" id="steps" aria-label="Στάδια προσφοράς"></ol>
       <div id="step"></div>
     </div>
   </main>
 </div>
 
 <section class="how" id="how">
-  <h2>Κράτηση, όχι κουπόνι</h2>
+  <h2>Πώς έρχεται ο πελάτης</h2>
   <ol>
-    <li><h3>Διαλέγετε μαγαζί και ώρα</h3><p>Κάθε προσφορά έχει συγκεκριμένη ημέρα, ώρα και περιεχόμενο. Ξέρετε από την αρχή τι θα πάρετε και πότε.</p></li>
-    <li><h3>Πληρώνετε μία φορά</h3><p>Βλέπετε από πριν την τιμή και το σύνολο. Καλύπτει όσα γράφει η προσφορά.</p></li>
-    <li><h3>Πηγαίνετε στην ώρα σας</h3><p>Η κράτηση είναι ήδη στο όνομά σας. Δεν χρειάζεται τηλεφώνημα ή εκτύπωση.</p></li>
+    <li><h3>Στήνετε την προσφορά</h3><p>Διαλέγετε ημέρα και ώρα που έχετε λίγη δουλειά, για πόσα άτομα είναι και τι περιλαμβάνει.</p></li>
+    <li><h3>Ο πελάτης παίρνει κουπόνι</h3><p>Βρίσκει το μαγαζί σας στην εφαρμογή, βλέπει τι προσφέρετε και παίρνει κουπόνι με δικό του κωδικό.</p></li>
+    <li><h3>Σας το δείχνει στο μαγαζί</h3><p>Έρχεται την ημέρα και την ώρα που ορίσατε. Βλέπετε στο κουπόνι τι του έχετε υποσχεθεί και σε ποια τιμή.</p></li>
   </ol>
-  <a class="primary" href="#booking">Κάντε κράτηση</a>
+  <a class="primary" href="#booking">Στήστε μια προσφορά</a>
 </section>
 
-<section class="partners" id="partners">
-  <h2>Έχετε μαγαζί με ήσυχες ώρες;</h2>
-  <div>
-    <p>Εσείς ορίζετε ποιες ώρες, πόσες κρατήσεις και τι περιλαμβάνουν. Εμείς φέρνουμε πελάτες που έχουν ήδη πληρώσει.</p>
-    <p>Οι πρώτες συνεργασίες ξεκινούν από μία περιοχή της Αθήνας.</p>
-  </div>
+<section class="partners" id="control">
+  <h2>Τι ορίζετε εσείς</h2>
+  <dl>
+    <dt>Πότε ισχύει</dt><dd>Μόνο τις ημέρες και τις ώρες που θέλετε κόσμο. Οι γεμάτες σας ώρες μένουν όπως είναι.</dd>
+    <dt>Πόσα κουπόνια δίνετε</dt><dd>Όσα μπορείτε να εξυπηρετήσετε.</dd>
+    <dt>Τι περιλαμβάνει</dt><dd>Συγκεκριμένα πιάτα, είδη ή ποσότητες, γραμμένα στο κουπόνι.</dd>
+    <dt>Σε ποια τιμή</dt><dd>Ο πελάτης βλέπει την κανονική σας τιμή και δίπλα την τιμή της προσφοράς.</dd>
+  </dl>
 </section>
 
 <footer>
   <b data-brand></b>
-  <p>Σελίδα παρουσίασης σε δοκιμαστική λειτουργία. Οι προσφορές είναι παραδείγματα.</p>
+  <p>Σελίδα για καταστηματάρχες, σε δοκιμαστική λειτουργία. Οι προσφορές είναι παραδείγματα.</p>
 </footer>
-<script type="module" src="js/main.js?v=a943ee1934"></script>
+<script type="module" src="js/main.js?v=659045c3a4"></script>
 </body>
 </html>
