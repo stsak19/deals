@@ -72,12 +72,15 @@ h1 { font-size: inherit; line-height: inherit; letter-spacing: 0; }
 .pick button { font-variant-numeric: tabular-nums; transition: background-color .2s, color .2s, box-shadow .2s, transform .2s; }
 .pick button:active { transform: scale(.97); }
 
-/* Άτομα: πιάτα */
-.people { grid-template-columns: repeat(3, clamp(100px, 15svh, 136px)); gap: clamp(12px, 2svh, 18px) 26px; }
-.people button { aspect-ratio: 1; padding: 0; border-radius: 50%; border: 1px solid #ffffff70; box-shadow: inset 0 0 0 9px #ffffff12, inset 0 0 0 10px #ffffff30; }
-.people b { font-size: 36px; font-weight: 600; }
-.people button:hover { background: #ffffff1f; }
-.people [aria-pressed=true], .people [aria-pressed=true]:hover { background: #fff; color: var(--wine); border-color: #fff; box-shadow: inset 0 0 0 9px #fff, inset 0 0 0 10px #dcc3ca, 0 10px 26px #1c040c80; }
+/* Άτομα: κάτοψη του τραπεζιού με τις καρέκλες του */
+.people { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.people button { min-height: clamp(104px, 16svh, 146px); padding: 8px; border-radius: 10px; background: #ffffff14; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.people b { font-size: 28px; font-weight: 600; line-height: 1.15; }
+.plan svg { display: block; height: clamp(50px, 8.4svh, 78px); fill: #ffffff2e; stroke: none; }
+.plan path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.people button:hover { background: #ffffff2b; }
+.people [aria-pressed=true], .people [aria-pressed=true]:hover { background: #fff; color: var(--wine); box-shadow: 0 10px 26px #1c040c80; }
+.people [aria-pressed=true] rect { fill: #ecd9de; }
 
 /* Ημέρες: φύλλα ημερολογίου */
 .days { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
@@ -90,15 +93,11 @@ h1 { font-size: inherit; line-height: inherit; letter-spacing: 0; }
 .days [aria-pressed=true], .days [aria-pressed=true]:hover { background: #fff; color: var(--wine); box-shadow: 0 10px 26px #1c040c80; }
 .days [aria-pressed=true] .from { border-color: var(--line); }
 
-/* Ώρες: κάθε κουμπί έχει το φως της ώρας του */
 .part { display: grid; grid-template-columns: 96px repeat(4, minmax(0, 1fr)); gap: 10px; align-items: center; }
 .part + .part { margin-top: 10px; }
-.part button { min-height: clamp(54px, 8.2svh, 72px); padding: 0; border-radius: 10px; font-size: 20px; font-weight: 600; background: var(--sky); color: var(--on, var(--ink)); }
-.h12 { --sky: #fdf3e3; } .h13 { --sky: #fcedd4; } .h14 { --sky: #fbe5c2; } .h15 { --sky: #fadcae; }
-.h16 { --sky: #f8d09a; } .h17 { --sky: #f5bf86; } .h18 { --sky: #f0a877; } .h19 { --sky: #e58f70; }
-.h20 { --sky: #94506a; --on: #fff; } .h21 { --sky: #6b4470; --on: #fff; } .h22 { --sky: #453a6b; --on: #fff; } .h23 { --sky: #2a2c56; --on: #fff; }
-.part button:not(:disabled):hover { box-shadow: 0 0 0 2px #ffffffa0; }
-.part [aria-pressed=true], .part [aria-pressed=true]:not(:disabled):hover { box-shadow: 0 0 0 3px #380c1b, 0 0 0 6px #fff; }
+.part button { min-height: clamp(54px, 8.2svh, 72px); padding: 0; border-radius: 10px; font-size: 20px; font-weight: 600; background: #ffffff14; }
+.part button:not(:disabled):hover { background: #ffffff2b; }
+.part [aria-pressed=true], .part [aria-pressed=true]:not(:disabled):hover { background: #fff; color: var(--wine); box-shadow: 0 10px 26px #1c040c80; }
 .part button:disabled { opacity: .3; cursor: not-allowed; text-decoration: line-through; }
 
 .move { display: flex; align-items: center; gap: 26px; margin-top: clamp(14px, 3svh, 28px); }
@@ -172,8 +171,9 @@ footer b { font-size: 23px; color: #fff; }
   .say { padding-inline: var(--side); }
   #spot { min-height: 0; max-width: none; height: clamp(250px, 68vw, 460px); margin: 2px 0 6px; }
   .booking { background: linear-gradient(#380c1b00, #380c1bf2 28px); padding: 34px var(--side) 36px; scroll-margin-top: 0; }
-  .people { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-  .people b { font-size: 30px; }
+  .people { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .people button { min-height: 122px; }
+  .plan svg { height: 60px; }
   .how ol, .restaurants { grid-template-columns: minmax(0, 1fr); }
   .how li { display: grid; grid-template-columns: 44px minmax(0, 1fr); }
   .how li::before { grid-row: span 2; }
@@ -188,7 +188,10 @@ footer b { font-size: 23px; color: #fff; }
   .steps b { font-size: 16px; }
   #step { margin-top: 16px; }
   .pick { margin-top: 18px; }
-  .people { grid-template-columns: repeat(3, 92px); justify-content: space-between; gap: 12px; }
+  .people { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .people button { min-height: 98px; }
+  .people b { font-size: 24px; }
+  .plan svg { height: 50px; }
   .days { gap: 6px; }
   .days button { padding: 10px 0; }
   .days b { font-size: 32px; }

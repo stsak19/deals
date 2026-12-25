@@ -50,9 +50,29 @@ function option(label, selected, pick, ...children) {
   return button;
 }
 
+// Κάτοψη του τραπεζιού για κάθε παρέα: μισό μήκος, μισό πλάτος, στρογγύλεμα και οι καρέκλες ως [x, y, μοίρες]
+const around = (r, ...degrees) => degrees.map((d) => [Math.cos(d * Math.PI / 180) * r, Math.sin(d * Math.PI / 180) * r, d]);
+const sides = (half, ...xs) => [[half, 0, 0], [-half, 0, 180], ...xs.flatMap((x) => [[x, 11, 90], [x, -11, 270]])];
+const PLANS = {
+  2: [10, 10, 10, around(10, 0, 180)],
+  3: [11, 11, 11, around(11, 22, 158, 270)],
+  4: [12, 12, 5, around(12, 0, 90, 180, 270)],
+  5: [14, 14, 14, around(14, 69, 141, 213, 285, 357)],
+  6: [18, 11, 4, sides(18, -7, 7)],
+  8: [25, 11, 4, sides(25, -13, 0, 13)],
+};
+
+function plan(n) {
+  const [w, h, corner, seats] = PLANS[n];
+  const box = make('span', { className: 'plan', ariaHidden: 'true' });
+  box.innerHTML = `<svg viewBox="-34 -22 68 44"><rect x="${-w}" y="${-h}" width="${2 * w}" height="${2 * h}" rx="${corner}"/>${
+    seats.map(([x, y, turn]) => `<path d="M4.5 -4Q7.5 0 4.5 4" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn})"/>`).join('')}</svg>`;
+  return box;
+}
+
 const peopleView = () => [
   heading('Πόσοι θα είστε;'),
-  make('div', { className: 'pick people' }, ...PARTIES.map((n) => option(`${n} άτομα`, n === people, () => { people = n; }, make('b', { textContent: n })))),
+  make('div', { className: 'pick people' }, ...PARTIES.map((n) => option(`${n} άτομα`, n === people, () => { people = n; }, plan(n), make('b', { textContent: n })))),
   move(next()),
 ];
 
@@ -71,7 +91,6 @@ function hourView() {
     make('span', { textContent: name }),
     ...hours.map((h) => {
       const button = option(clock(h), h === hour, () => { hour = h; }, clock(h));
-      button.className = `h${h}`; // κάθε ώρα έχει το χρώμα του ουρανού της
       button.disabled = !day.deals.some((deal) => fits(deal, h));
       button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !button.disabled) show(h); });
       return button;
