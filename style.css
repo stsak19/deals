@@ -178,7 +178,8 @@ section { padding: clamp(56px, 8vw, 104px) var(--side); }
 .how li { counter-increment: step; border-top: 2px solid var(--main); padding-top: 18px; }
 .how li::before { content: counter(step); display: block; font-size: 34px; line-height: 1; margin-bottom: 26px; color: var(--main); font-weight: 500; }
 .how li p { margin-top: 8px; }
-.how > .primary { margin-top: 44px; }
+.acts { margin-top: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.see { padding: 10px 0; color: var(--main); font-weight: 600; text-underline-offset: 5px; }
 .partners { background: var(--main); color: #fff; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 60px; }
 .partners dl { font-size: 19px; display: block; margin: 0; padding: 0; border: 0; }
 .partners dt { color: #fff; font-weight: 650; }
