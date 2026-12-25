@@ -2,10 +2,10 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<title>Για δύο: κλεισμένα δείπνα στην Αθήνα</title>
-<meta name="claude:search" content="Σελίδα για προπληρωμένα δείπνα για δύο σε εστιατόρια της Αθήνας. Διαλέγεις βραδιά και ώρα, βλέπεις διαθέσιμα τραπέζια με μενού και τιμή και κάνεις δοκιμαστική κράτηση. Στην κορυφή ένα τρισδιάστατο στρωμένο τραπέζι, σε μπορντό και λευκό, αλλάζει φως με την ώρα. Restaurant deals and booking landing page.">
+<title>Στρωμένο: κλεισμένα δείπνα στην Αθήνα</title>
+<meta name="claude:search" content="Σελίδα για προπληρωμένα δείπνα σε εστιατόρια της Αθήνας, για παρέες 2 έως 8 ατόμων. Διαλέγεις άτομα, βραδιά και ώρα, βλέπεις διαθέσιμα τραπέζια με μενού και τιμή και κάνεις δοκιμαστική κράτηση. Στην κορυφή ένα τρισδιάστατο στρωμένο τραπέζι, σε μπορντό και λευκό, αλλάζει μέγεθος και καρέκλες με την παρέα και φως με την ώρα. Restaurant deals and booking landing page.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Προπληρωμένα δείπνα για δύο σε εστιατόρια της Αθήνας, με συγκεκριμένη ημέρα, ώρα και τελική τιμή.">
+<meta name="description" content="Προπληρωμένα δείπνα για παρέες 2 έως 8 ατόμων σε εστιατόρια της Αθήνας, με συγκεκριμένη ημέρα, ώρα και τελική τιμή.">
 <meta name="theme-color" content="#431021">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,11 +27,12 @@
   </header>
   <main class="intro" id="top">
     <div class="say">
-      <h1>Το δείπνο για δύο, κλεισμένο και πληρωμένο</h1>
+      <h1>Το τραπέζι&nbsp;σας, κλεισμένο και πληρωμένο</h1>
       <p>Επιλεγμένα εστιατόρια της Αθήνας, από Κυριακή έως Πέμπτη, σε χαμηλότερη τιμή. Διαλέγετε ώρα, πληρώνετε μία φορά και το τραπέζι σάς περιμένει.</p>
     </div>
     <div id="spot"></div>
     <div class="finder">
+      <div class="party"><span id="partyA">Πόσοι θα είστε;</span><div role="group" aria-labelledby="partyA" data-parties></div></div>
       <div class="nights" role="group" aria-label="Βραδιά" data-nights></div>
       <label for="hour">Από τις <output id="hourValue" for="hour"></output></label>
       <input id="hour" type="range" min="1170" max="1320" step="15" value="1170">
@@ -46,17 +47,20 @@
       <h2 id="listTitle"></h2>
       <p><span id="listCount" role="status"></span> <button id="all" type="button" hidden>Όλες οι ώρες</button></p>
     </div>
-    <div class="nights" role="group" aria-label="Βραδιά" data-nights></div>
+    <div class="pick">
+      <div class="party"><span id="partyB">Πόσοι θα είστε;</span><div role="group" aria-labelledby="partyB" data-parties></div></div>
+      <div class="nights" role="group" aria-label="Βραδιά" data-nights></div>
+    </div>
   </div>
   <div id="deals"></div>
-  <p class="fine">Οι προσφορές είναι παραδείγματα. Οι τιμές αφορούν δύο άτομα.</p>
+  <p class="fine">Οι προσφορές είναι παραδείγματα. Οι τιμές της λίστας είναι ανά άτομο.</p>
 </section>
 
 <section class="how" id="how">
   <h2>Κράτηση, όχι κουπόνι</h2>
   <ol>
     <li><h3>Διαλέγετε τραπέζι</h3><p>Κάθε προσφορά έχει συγκεκριμένη ημέρα, ώρα και μενού. Ξέρετε από την αρχή τι θα φάτε και πότε.</p></li>
-    <li><h3>Πληρώνετε μία φορά</h3><p>Η τιμή που βλέπετε είναι για δύο άτομα και καλύπτει όσα γράφει το μενού.</p></li>
+    <li><h3>Πληρώνετε μία φορά</h3><p>Βλέπετε από πριν την τιμή ανά άτομο και το σύνολο της παρέας. Καλύπτει όσα γράφει το μενού.</p></li>
     <li><h3>Πηγαίνετε στην ώρα σας</h3><p>Το τραπέζι είναι ήδη στο όνομά σας. Δεν χρειάζεται τηλεφώνημα ή εκτύπωση.</p></li>
   </ol>
 </section>

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 const FOV = 26;
-const WIDTH = 3.7; // πόσες μονάδες της σκηνής χωράνε στον χώρο που της δίνει η σελίδα
+const MOVE = 1.1; // δευτερόλεπτα για να στρωθεί το νέο τραπέζι
 const WINE = '#431021';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -21,34 +21,84 @@ function outline(points) {
   return shape;
 }
 
-// Τραπεζομάντηλο: επίπεδο πάνω, με πτυχές που ανοίγουν όσο κατεβαίνει
-function clothGeometry() {
-  const around = 220, rings = 34;
-  const pos = [], index = [];
-  for (let i = 0; i <= rings; i++) {
-    const v = i / rings;
-    for (let j = 0; j <= around; j++) {
-      const a = (j / around) * Math.PI * 2;
-      let r, y;
-      if (v < 0.35) { r = v / 0.35; y = 0; } else {
-        const d = (v - 0.35) / 0.65;
-        const fold = Math.sin(a * 13 + Math.sin(a * 3) * 1.4) * 0.6 + Math.sin(a * 7 + 1) * 0.4;
-        r = 1 + Math.sin(Math.min(1, d * 9) * Math.PI / 2) * 0.03 + d * 0.07 + fold * 0.075 * d ** 0.8;
-        y = -(1 - Math.cos(Math.min(1, d * 9) * Math.PI / 2)) * 0.03 - d * 1.05;
-      }
-      pos.push(Math.cos(a) * r, y, Math.sin(a) * r);
-      if (i < rings && j < around) {
-        const k = i * (around + 1) + j;
-        index.push(k, k + 1, k + around + 1, k + 1, k + around + 2, k + around + 1);
+// Διάταξη για κάθε παρέα. half: μισό μήκος και πλάτος, corner: 2 δίνει κύκλο και όσο μεγαλώνει ισιώνουν οι πλευρές.
+// Οι θέσεις δίνονται ως [x, z, γωνία] πάνω στην άκρη του τραπεζιού. view: πόσο χώρο πιάνει στην οθόνη.
+const round = (r, degrees) => degrees.map((d) => { const a = (d * Math.PI) / 180; return [Math.cos(a) * r, Math.sin(a) * r, a]; });
+const HALF_PI = Math.PI / 2;
+const LAYOUTS = {
+  2: { half: [1, 1], corner: 2, view: 3.7, seats: round(1, [0, 180]), candle: [-0.14, -0.44], vase: [0, 0], card: [0.06, 0.72] },
+  3: { half: [1.12, 1.12], corner: 2, view: 4, seats: round(1.12, [22, 158, 270]), candle: [-0.28, -0.1], vase: [0.1, -0.12], card: [-0.02, 0.8] },
+  4: { half: [1.26, 1.26], corner: 5, view: 4.5, seats: round(1.26, [0, 90, 180, 270]), candle: [-0.4, -0.12], vase: [0.12, -0.32], card: [0.04, 0.1] },
+  5: { half: [1.52, 1.52], corner: 2, view: 5, seats: round(1.52, [69, 141, 213, 285, 357]), candle: [-0.5, -0.2], vase: [0.12, -0.42], card: [0.33, 0.2] },
+  6: { half: [1.82, 1.06], corner: 8, view: 5.5, seats: [[1.82, 0, 0], [0.6, 1.06, HALF_PI], [-0.6, 1.06, HALF_PI], [-1.82, 0, Math.PI], [-0.6, -1.06, -HALF_PI], [0.6, -1.06, -HALF_PI]], candle: [-0.85, 0], vase: [-0.3, -0.05], card: [0.5, 0] },
+  8: { half: [2.46, 1.06], corner: 10, view: 6.7, seats: [[2.46, 0, 0], [1.2, 1.06, HALF_PI], [0, 1.06, HALF_PI], [-1.2, 1.06, HALF_PI], [-2.46, 0, Math.PI], [-1.2, -1.06, -HALF_PI], [0, -1.06, -HALF_PI], [1.2, -1.06, -HALF_PI]], candle: [-1.05, 0], vase: [1, -0.04], card: [-0.12, 0] },
+};
+
+const mix = THREE.MathUtils.lerp;
+const AROUND = 320, RINGS = 30, SAMPLES = 720;
+
+// Τραπεζομάντηλο: επίπεδο πάνω, με πτυχές που ανοίγουν όσο κατεβαίνει. Ξαναϋπολογίζεται όσο αλλάζει το τραπέζι.
+class Cloth {
+  constructor() {
+    const index = [];
+    for (let i = 0; i < RINGS; i++) {
+      for (let j = 0; j < AROUND; j++) {
+        const k = i * (AROUND + 1) + j;
+        index.push(k, k + 1, k + AROUND + 1, k + 1, k + AROUND + 2, k + AROUND + 1);
       }
     }
+    this.geometry = new THREE.BufferGeometry();
+    this.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array((RINGS + 1) * (AROUND + 1) * 3), 3));
+    this.geometry.setIndex(index);
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(index);
-  g.computeVertexNormals();
-  return g;
+
+  // Σημεία της άκρης σε ίσες αποστάσεις, με την κατεύθυνση προς τα έξω
+  edge([a, b], corner) {
+    const raw = [], length = [0];
+    for (let i = 0; i <= SAMPLES; i++) {
+      const t = (i / SAMPLES) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+      const r = (Math.abs(c / a) ** corner + Math.abs(s / b) ** corner) ** (-1 / corner);
+      raw.push([c * r, s * r]);
+      if (i) length.push(length[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+    }
+    const total = length[SAMPLES], points = [];
+    for (let j = 0, i = 1; j <= AROUND; j++) {
+      const want = (j / AROUND) * total;
+      while (i < SAMPLES && length[i] < want) i++;
+      const p = raw[i - 1], q = raw[i];
+      const t = (want - length[i - 1]) / (length[i] - length[i - 1]);
+      const dx = q[0] - p[0], dz = q[1] - p[1], d = Math.hypot(dx, dz);
+      points.push([p[0] + dx * t, p[1] + dz * t, dz / d, -dx / d]);
+    }
+    return points;
+  }
+
+  // folds: πόσες πτυχές είχε και πόσες θα έχει, blend: πού βρισκόμαστε ανάμεσα
+  shape(half, corner, folds, blend) {
+    const points = this.edge(half, corner);
+    const wave = (a, n) => Math.sin(a * n + Math.sin(a * 3) * 1.4) * 0.6 + Math.sin(a * Math.round(n * 0.55) + 1) * 0.4;
+    const fold = points.map((_, j) => {
+      const a = (j / AROUND) * Math.PI * 2;
+      return mix(wave(a, folds[0]), wave(a, folds[1]), blend);
+    });
+    const pos = this.geometry.attributes.position;
+    for (let i = 0, k = 0; i <= RINGS; i++) {
+      const v = i / RINGS;
+      const top = Math.min(1, v / 0.3), d = Math.max(0, (v - 0.3) / 0.7);
+      const bend = (Math.min(1, d * 9) * Math.PI) / 2;
+      const y = -(1 - Math.cos(bend)) * 0.03 - d * 1.05;
+      for (let j = 0; j <= AROUND; j++, k++) {
+        const [x, z, nx, nz] = points[j];
+        const out = Math.sin(bend) * 0.03 + d * 0.07 + fold[j] * 0.075 * d ** 0.8;
+        pos.setXYZ(k, x * top + nx * out, y, z * top + nz * out);
+      }
+    }
+    pos.needsUpdate = true;
+    this.geometry.computeVertexNormals();
+  }
 }
+
+const foldsFor = ({ half: [a, b] }) => Math.round((a + b) * 6.5);
 
 export class TableScene {
   // canvas γεμίζει το hero, spot είναι ο χώρος όπου πρέπει να κάθεται το τραπέζι
@@ -71,6 +121,8 @@ export class TableScene {
     this.buildRoom();
     this.buildTable();
     this.buildLights();
+    this.places = [];
+    this.setParty(2, true);
 
     this.visible = true;
     new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; }).observe(canvas);
@@ -132,7 +184,8 @@ export class TableScene {
 
     const table = new THREE.Group();
     table.rotation.y = 0.5;
-    table.add(mesh(clothGeometry(), linen));
+    this.cloth = new Cloth();
+    table.add(mesh(this.cloth.geometry, linen));
 
     const seat = lathe([[0, -0.05], [0.42, -0.05], [0.46, -0.02], [0.46, 0.03], [0.42, 0.07], [0, 0.085]]);
     const back = new THREE.TorusGeometry(0.47, 0.035, 12, 48, Math.PI * 1.1).rotateX(Math.PI / 2).rotateY(-Math.PI * 0.55 + Math.PI / 2);
@@ -141,30 +194,25 @@ export class TableScene {
     const padMaterial = leather.clone();
     padMaterial.side = THREE.DoubleSide;
 
-    for (const side of [1, -1]) {
-      const place = new THREE.Group();
-      place.rotation.y = side > 0 ? 0 : Math.PI;
-      const setting = new THREE.Group();
-      setting.position.set(0.6, 0.004, 0);
-      setting.rotation.y = Math.PI / 2;
-      setting.add(mesh(plate, china), mesh(small, china, 0, 0.022, 0));
+    // Μία θέση: σερβίτσιο και καρέκλα, με αρχή την άκρη του τραπεζιού
+    this.makePlace = () => {
+      const group = new THREE.Group(), setting = new THREE.Group(), chair = new THREE.Group();
+      const dishes = new THREE.Group();
+      dishes.position.x = -0.4;
+      dishes.rotation.y = HALF_PI;
       const cloth = mesh(new THREE.BoxGeometry(0.13, 0.022, 0.36), napkin, 0, 0.062, 0);
       cloth.rotation.y = 0.32;
-      setting.add(cloth, mesh(fork, steel, -0.43, 0.004, 0), mesh(knife, steel, 0.43, 0.004, 0));
-      place.add(setting);
-      place.add(mesh(stem, glass, 0.3, 0.002, -0.5, false), mesh(pour, wine, 0.3, 0.002, -0.5));
-
-      const chair = new THREE.Group();
-      chair.position.set(1.56, -0.72, 0);
+      dishes.add(mesh(plate, china), mesh(small, china, 0, 0.022, 0), cloth, mesh(fork, steel, -0.43, 0.004, 0), mesh(knife, steel, 0.43, 0.004, 0));
+      setting.add(dishes, mesh(stem, glass, -0.74, 0.002, -0.31, false), mesh(pour, wine, -0.74, 0.002, -0.31));
       chair.add(mesh(seat, leather), mesh(back, wood, 0, 0.74, 0), mesh(pad, padMaterial, 0, 0.55, 0));
       for (const [x, z] of [[0.3, 0.3], [0.3, -0.3], [-0.3, 0.3], [-0.3, -0.3]]) chair.add(mesh(leg, wood, x, -0.5, z));
       for (const z of [0.44, -0.44]) chair.add(mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.72, 12), wood, 0.12, 0.38, z));
-      place.add(chair);
-      table.add(place);
-    }
+      group.add(setting, chair);
+      table.add(group);
+      return { group, setting, chair, x: 0, z: 0, angle: 0, here: 0 };
+    };
 
     const candle = new THREE.Group();
-    candle.position.set(-0.14, 0.004, -0.44);
     candle.add(mesh(lathe([[0, 0], [0.11, 0], [0.115, 0.012], [0.05, 0.02], [0.034, 0.05], [0.034, 0.08], [0, 0.08]]), steel));
     candle.add(mesh(new THREE.CylinderGeometry(0.026, 0.028, 0.42, 24), new THREE.MeshStandardMaterial({ color: '#fff4e6', roughness: 0.6, emissive: '#ff9a4a', emissiveIntensity: 0.12 }), 0, 0.28, 0));
     this.flame = mesh(lathe([[0, 0], [0.013, 0.014], [0.016, 0.032], [0.009, 0.066], [0, 0.098]], 20), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc27a').multiplyScalar(2.4) }), 0, 0.505, 0, false);
@@ -175,7 +223,6 @@ export class TableScene {
 
     // Κλαδί ελιάς σε μικρό βάζο
     const vase = new THREE.Group();
-    vase.position.set(0, 0.004, 0);
     vase.add(mesh(lathe([[0, 0], [0.055, 0], [0.075, 0.05], [0.07, 0.11], [0.03, 0.17], [0.035, 0.2]]), china));
     const blade = new THREE.SphereGeometry(1, 12, 8).scale(0.017, 0.004, 0.062);
     [[0.35, 0.2, 0.5], [-0.4, -0.1, 0.42], [0.05, -0.4, 0.55]].forEach(([dx, dz, h]) => {
@@ -203,13 +250,14 @@ export class TableScene {
     const printed = paper.clone();
     printed.map = this.cardTexture;
     const tent = new THREE.Group();
-    tent.position.set(0.4, 0.004, 0.6);
+    tent.rotation.y = -table.rotation.y; // κοιτάζει πάντα την κάμερα
     const sheet = new THREE.PlaneGeometry(0.56, 0.32);
     const front = mesh(sheet, printed, 0, 0.143, 0.071), rear = mesh(sheet, paper, 0, 0.143, -0.071);
     front.rotation.x = -0.46;
     rear.rotation.x = 0.46;
     tent.add(front, rear);
-    this.scene.add(tent);
+    table.add(tent);
+    this.props = { candle, vase, card: tent };
   }
 
   buildLights() {
@@ -240,7 +288,80 @@ export class TableScene {
     this.scene.add(frame);
   }
 
-  setCard(time) {
+  // Αλλάζει το τραπέζι: όσοι κάθονται πάνε στην πιο κοντινή νέα θέση, οι υπόλοιπες καρέκλες έρχονται ή φεύγουν.
+  setParty(people, now = false) {
+    if (people === this.people) return;
+    this.people = people;
+    const goal = LAYOUTS[people];
+    const free = [...goal.seats];
+    for (const place of this.places) {
+      place.from = { x: place.x, z: place.z, angle: place.angle, here: place.here };
+      place.to = null;
+    }
+    const seated = this.places.filter((p) => p.here > 0);
+    while (seated.length && free.length) {
+      let best = null;
+      for (const place of seated) for (const seat of free) {
+        const d = Math.hypot(place.x - seat[0], place.z - seat[1]);
+        if (!best || d < best.d) best = { d, place, seat };
+      }
+      const [x, z, angle] = best.seat;
+      const swing = Math.atan2(Math.sin(angle - best.place.angle), Math.cos(angle - best.place.angle));
+      best.place.to = { x, z, angle: best.place.angle + swing, here: 1 };
+      seated.splice(seated.indexOf(best.place), 1);
+      free.splice(free.indexOf(best.seat), 1);
+    }
+    for (const place of seated) place.to = { ...place.from, here: 0 };
+    for (const [x, z, angle] of free) {
+      let place = this.places.find((p) => p.here === 0 && !p.to);
+      if (!place) this.places.push(place = this.makePlace());
+      place.from = { x, z, angle, here: 0 };
+      place.to = { x, z, angle, here: 1 };
+    }
+    const start = this.state ?? { half: goal.half, corner: goal.corner, view: goal.view, folds: foldsFor(goal), candle: goal.candle, vase: goal.vase, card: goal.card };
+    this.move = { t: now || calm.matches ? 1 : 0, start: { ...start }, goal: { ...goal, folds: foldsFor(goal) } };
+    this.stepMove(0);
+    this.dirty = true;
+  }
+
+  stepMove(dt) {
+    if (!this.move) return;
+    const { start, goal } = this.move;
+    this.move.t = Math.min(1, this.move.t + dt / MOVE);
+    const t = this.move.t, k = t * t * (3 - 2 * t);
+    const pair = (a, b) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
+    this.state = {
+      half: pair(start.half, goal.half), corner: mix(start.corner, goal.corner, k), view: mix(start.view, goal.view, k),
+      candle: pair(start.candle, goal.candle), vase: pair(start.vase, goal.vase), card: pair(start.card, goal.card),
+      folds: k > 0.5 ? goal.folds : start.folds,
+    };
+    this.cloth.shape(this.state.half, this.state.corner, [start.folds, goal.folds], k);
+    for (const [name, prop] of Object.entries(this.props)) prop.position.set(this.state[name][0], 0.004, this.state[name][1]);
+    this.props.card.scale.setScalar(1 + (this.state.view / 3.7 - 1) * 0.75);
+
+    for (const place of this.places) {
+      if (!place.to) { place.group.visible = false; continue; }
+      const { from, to } = place;
+      place.x = mix(from.x, to.x, k);
+      place.z = mix(from.z, to.z, k);
+      place.angle = mix(from.angle, to.angle, k);
+      place.here = mix(from.here, to.here, k);
+      const { group, setting, chair, here } = place;
+      group.visible = here > 0.01;
+      group.position.set(place.x, 0.004, place.z);
+      group.rotation.y = -place.angle;
+      // Η καρέκλα γλιστράει από έξω και το σερβίτσιο κατεβαίνει στο τέλος
+      const set = THREE.MathUtils.smoothstep(here, 0.45, 1);
+      chair.position.set(0.56 + (1 - here) * 1.8, -0.72, 0);
+      chair.scale.setScalar(Math.min(1, 0.001 + here * 1.6));
+      setting.position.y = (1 - set) * 0.5;
+      setting.scale.setScalar(Math.max(0.001, set));
+    }
+    if (t === 1) this.move = null;
+    this.frameView();
+  }
+
+  setCard(time, people) {
     const c = this.card.getContext('2d');
     c.fillStyle = '#ffffff';
     c.fillRect(0, 0, 768, 440);
@@ -249,7 +370,7 @@ export class TableScene {
     c.font = '600 210px Commissioner, sans-serif';
     c.fillText(time, 384, 242);
     c.font = '500 74px Commissioner, sans-serif';
-    c.fillText('τραπέζι για δύο', 384, 354);
+    c.fillText(`τραπέζι για ${people}`, 384, 354);
     this.cardTexture.needsUpdate = true;
     this.dirty = true;
   }
@@ -261,19 +382,28 @@ export class TableScene {
     const { clientWidth: w, clientHeight: h } = this.canvas;
     if (!w || !h) return;
     const box = this.spot.getBoundingClientRect(), base = this.canvas.getBoundingClientRect();
-    const size = Math.min(box.width, box.height * 1.28);
-    this.distance = (h * WIDTH) / (2 * Math.tan((FOV * Math.PI) / 360) * size);
+    this.zoom = h / (2 * Math.tan((FOV * Math.PI) / 360) * Math.min(box.width, box.height * 1.28));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.setViewOffset(w, h, w / 2 - (box.left - base.left + box.width / 2), h / 2 - (box.top - base.top + box.height / 2), w, h);
-    this.scene.fog.near = this.distance + 2;
-    this.scene.fog.far = this.distance + 15;
+    this.frameView();
     this.dirty = true;
   }
 
+  // Η κάμερα απομακρύνεται όσο χρειάζεται για να χωράει το τραπέζι
+  frameView() {
+    if (!this.zoom) return;
+    this.distance = this.zoom * this.state.view;
+    this.scene.fog.near = this.distance + 2;
+    this.scene.fog.far = this.distance + 15;
+  }
+
   frame(time) {
-    if (!this.visible || (calm.matches && !this.dirty)) return;
+    if (!this.visible) { this.last = time; return; }
+    if (calm.matches && !this.dirty) return;
     this.dirty = false;
+    this.stepMove(Math.min(0.05, time - (this.last ?? time)));
+    this.last = time;
     const ease = calm.matches ? 1 : 0.06;
     this.evening += (this.eveningGoal - this.evening) * ease;
     if (!calm.matches) this.turn.lerp(this.look, 0.04);
