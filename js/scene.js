@@ -220,7 +220,7 @@ export class TableScene {
     this.sun.shadow.mapSize.setScalar(3072);
     this.sun.shadow.radius = 4;
     this.sun.shadow.bias = -0.0005;
-    this.sun.shadow.normalBias = 0.02;
+    this.sun.shadow.normalBias = 0.045;
     Object.assign(this.sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 32 });
     // Απαλό φως από τη μεριά της κάμερας, για να διαβάζεται η κάρτα
     this.fill = new THREE.DirectionalLight('#ffe6da', 0.9);
