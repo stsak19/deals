@@ -115,9 +115,9 @@ const DAYLIGHT = [
 ].map((key) => ({ ...key, color: new THREE.Color(key.color), from: new THREE.Vector3(...key.from) }));
 
 // Χρώμα δωματίου για κάθε μαγαζί: βάθος και πάτωμα. Τα αντίστοιχα χρώματα της σελίδας είναι στο style.css.
-const ROOMS = [['#431021', '#6e2238'], ['#3a2113', '#6f4527'], ['#12342c', '#235e4e'], ['#1a2a49', '#33507f']].map((pair) => pair.map((c) => new THREE.Color(c)));
+const ROOMS = [['#431021', '#6e2238'], ['#3a2113', '#6f4527'], ['#12342c', '#235e4e'], ['#1a2a49', '#33507f'], ['#251733', '#4b3166']].map((pair) => pair.map((c) => new THREE.Color(c)));
 
-const INKS = ['#4a0f22', '#4a2708', '#0f3a2f', '#1c2f55'];
+const INKS = ['#4a0f22', '#4a2708', '#0f3a2f', '#1c2f55', '#33204a'];
 
 // Καρτελάκι με την ώρα και την επιλογή
 export function makeCard() {

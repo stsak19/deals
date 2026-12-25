@@ -1,10 +1,11 @@
 // Ένα μαγαζί τη φορά στο slide, και για το καθένα η ίδια κράτηση σε στάδια: πόσα, ημέρα, ώρα, προσφορά, όνομα.
+// Το μυστήριο έχει λιγότερα στάδια (flow) και καταλήγει σε πρόταση αντί για κράτηση.
 import { BRAND, DAYS, SHOPS, menuFor } from './data.js';
 
 const $ = (id) => document.getElementById(id);
-const COUNT = 0, DAY = 1, HOUR = 2, DEAL = 3, NAME = 4;
+const BOOKING = ['count', 'day', 'hour', 'deal', 'name'];
 // Κάθε μαγαζί θυμάται τις δικές του επιλογές. reached: το πιο μακρινό στάδιο που έχει ανοίξει.
-const visits = SHOPS.map((shop) => ({ count: shop.count, day: DAYS[0], hour: shop.hour, chosen: null, booked: false, step: COUNT, reached: COUNT }));
+const visits = SHOPS.map((shop) => ({ count: shop.count, day: DAYS[0], hour: shop.hour, chosen: null, idea: '', booked: false, step: 0, reached: 0 }));
 let index = 0;
 let shop = SHOPS[0];
 let now = visits[0];
@@ -15,6 +16,7 @@ for (const el of document.querySelectorAll('[data-brand]')) el.textContent = BRA
 
 const clock = (h) => `${h}:00`;
 const euro = (value) => `€${Number.isInteger(+value.toFixed(2)) ? +value.toFixed(2) : value.toFixed(2).replace('.', ',')}`;
+const flow = () => shop.flow ?? BOOKING;
 const total = () => euro(now.chosen.now * now.count);
 const onDay = (deal, day) => !deal.days || deal.days.includes(day.day);
 const fits = (deal, h = now.hour) => onDay(deal, now.day) && deal.max >= now.count && deal.from <= h && deal.to >= h;
@@ -36,7 +38,7 @@ function show(h = now.hour) {
 
 const heading = (text) => make('h2', { tabIndex: -1, textContent: text });
 const move = (...extra) => make('div', { className: 'move' },
-  ...(now.step > COUNT ? [make('button', { type: 'button', className: 'back', textContent: 'Πίσω', onclick: () => go(now.step - 1) })] : []), ...extra);
+  ...(now.step > 0 ? [make('button', { type: 'button', className: 'back', textContent: 'Πίσω', onclick: () => go(now.step - 1) })] : []), ...extra);
 const next = () => make('button', { type: 'button', className: 'primary', textContent: 'Συνέχεια', onclick: () => go(now.step + 1) });
 
 // Κουμπί επιλογής: το πάτημα φαίνεται αμέσως στη σκηνή, χωρίς να αλλάξει στάδιο
@@ -80,6 +82,15 @@ const DRAWINGS = {
     const tiers = CAKES[n], ring = tiers[1] ? (tiers[0] + tiers[1]) / 2 : tiers[0] - 3.4;
     return tiers.map((r) => box(r, r, r)).join('') + Array.from({ length: n }, (_, i) => { const [x, y] = point(ring, (i / n) * 360 + 17); return `<circle class="dot" r="1.7" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"/>`; }).join('');
   },
+  // Περιγράμματα για τα μαγαζιά που λείπουν
+  mystery: (kind) => `<g transform="scale(1.15)">${{
+    bar: '<path d="M-11 -13H11L0 1ZM0 1V14M-7 14H7M-6.5 -7.5H6.5"/>',
+    hair: '<path d="M-9 -14L6 7M9 -14L-6 7"/><path d="M-6 7a4 4 0 1 0 -5 6a4 4 0 0 0 5 -6M6 7a4 4 0 1 1 5 6a4 4 0 0 1 -5 -6"/>',
+    flowers: '<path d="M0 -3V15M0 9Q-9 9 -10 2Q-1 2 0 9M0 6Q8 6 9 0Q1 0 0 6M-7 -13Q-7 -3 0 -3Q7 -3 7 -13L3 -9L0 -14L-3 -9Z"/>',
+    books: '<path d="M0 -9Q-7 -13 -15 -11V10Q-7 8 0 12Q7 8 15 10V-11Q7 -13 0 -9V12"/>',
+    gym: '<path d="M-7 0H7M-11 -10V10M-7 -10V10M-16 -5V5M11 -10V10M7 -10V10M16 -5V5"/>',
+    other: '<path d="M-6 -7Q-6 -14 0 -14Q7 -14 7 -7.500Q7 -3 2.500 -0.500Q0 1 0 6"/><circle class="dot" r="1.800" cy="12.500"/>',
+  }[kind]}</g>`,
 };
 
 function drawing(n) {
@@ -90,7 +101,7 @@ function drawing(n) {
 
 const countView = () => [
   heading(shop.ask),
-  make('div', { className: 'pick people' }, ...shop.counts.map((n) => option(shop.amount(n), n === now.count, () => { now.count = n; }, drawing(n), make('b', { textContent: n })))),
+  make('div', { className: shop.flow ? 'pick people words' : 'pick people' }, ...shop.counts.map((n) => option(shop.amount(n), n === now.count, () => { now.count = n; }, drawing(n), make('b', { textContent: shop.flow ? shop.amount(n) : n })))),
   move(next()),
 ];
 
@@ -109,7 +120,7 @@ function hourView() {
     make('span', { textContent: name }),
     ...hours.map((h) => {
       const button = option(clock(h), h === now.hour, () => { now.hour = h; }, clock(h));
-      button.disabled = !shop.deals.some((deal) => fits(deal, h));
+      button.disabled = shop.deals.length > 0 && !shop.deals.some((deal) => fits(deal, h));
       button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !button.disabled) show(h); });
       return button;
     })));
@@ -119,7 +130,7 @@ function hourView() {
 }
 
 function dealView(notice) {
-  const rows = available().map((deal) => make('button', { type: 'button', className: 'offer', onclick: () => { now.chosen = deal; go(NAME); } },
+  const rows = available().map((deal) => make('button', { type: 'button', className: 'offer', onclick: () => { now.chosen = deal; go(flow().indexOf('name')); } },
     make('span', { className: 'what' }, make('strong', { textContent: deal.title }), make('small', { textContent: deal.place })),
     make('span', { className: 'cost' },
       make('span', {}, make('s', { ariaLabel: `από ${euro(deal.old)}`, textContent: euro(deal.old) }), ' ', make('b', { textContent: euro(deal.now) })),
@@ -145,12 +156,46 @@ function nameView() {
     render();
   });
   return [make('div', { className: 'paper' },
-    make('div', { className: 'top' }, heading(deal.title), make('button', { type: 'button', className: 'back', textContent: shop.other, onclick: () => go(DEAL) })),
+    make('div', { className: 'top' }, heading(deal.title), make('button', { type: 'button', className: 'back', textContent: shop.other, onclick: () => go(flow().indexOf('deal')) })),
     make('p', { className: 'when', textContent: `${deal.place}, ${now.day.dateText} στις ${clock(now.hour)}` }),
     make('ul', { className: 'menu' }, ...menuFor(deal, now.count).map((line) => make('li', { textContent: line }))),
     make('p', { className: 'sum' }, make('span', { textContent: `${shop.amount(now.count)} με ${euro(deal.now)} ${shop.each}` }), make('b', { textContent: total() })),
     form)];
 }
+
+// Μυστήριο: ο επισκέπτης γράφει ποιο μαγαζί έχει στον νου του
+function ideaView() {
+  const input = make('input', { id: 'idea', name: 'idea', autocomplete: 'off', maxLength: 60, required: true, value: now.idea });
+  input.addEventListener('input', () => { now.idea = input.value; });
+  const form = make('form', {},
+    make('label', { htmlFor: 'idea', textContent: 'Πώς το λένε ή πού βρίσκεται;' }),
+    make('div', { className: 'line' }, input, make('button', { className: 'primary', type: 'submit', textContent: 'Προτείνετέ το' })),
+    make('p', { className: 'fine', textContent: 'Δοκιμαστική λειτουργία. Η πρόταση δεν στέλνεται ακόμα πουθενά.' }));
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    now.idea = input.value.trim();
+    if (!now.idea) { input.value = ''; input.reportValidity(); return; }
+    now.booked = true;
+    render();
+  });
+  return [make('div', { className: 'paper' },
+    make('div', { className: 'top' }, heading('Ποιο μαγαζί έχετε στον νου σας;'), make('button', { type: 'button', className: 'back', textContent: 'Πίσω', onclick: () => go(now.step - 1) })),
+    make('p', { className: 'when', textContent: `${shop.amount(now.count)}, γύρω στις ${clock(now.hour)}` }),
+    form,
+    owner())];
+}
+
+const owner = () => make('p', { className: 'owner' }, 'Είναι δικό σας το μαγαζί; ', make('a', { href: '#partners', textContent: 'Δείτε πώς μπαίνει' }));
+
+const thanksView = () => [make('div', { className: 'paper' },
+  heading('Ωραία ιδέα, ευχαριστούμε'),
+  make('p', { className: 'big idea', textContent: now.idea }),
+  make('dl', {},
+    make('dt', { textContent: shop.steps[0] }), make('dd', { textContent: shop.amount(now.count) }),
+    make('dt', { textContent: 'Ώρα' }), make('dd', { textContent: `Γύρω στις ${clock(now.hour)}` })),
+  make('p', { className: 'fine', textContent: 'Είναι δοκιμή: η πρόταση δεν στάλθηκε και δεν αποθηκεύτηκε.' }),
+  make('button', { type: 'button', className: 'primary', textContent: 'Νέα πρόταση', onclick: () => { Object.assign(now, { booked: false, idea: '', reached: 0 }); go(0); } }),
+  owner())];
 
 const doneView = () => [make('div', { className: 'paper' },
   heading(shop.done),
@@ -158,47 +203,51 @@ const doneView = () => [make('div', { className: 'paper' },
   make('p', { className: 'big', ariaHidden: 'true', textContent: clock(now.hour) }),
   make('dl', {},
     make('dt', { textContent: 'Πότε' }), make('dd', { textContent: `${now.day.dateText} στις ${clock(now.hour)}` }),
-    make('dt', { textContent: shop.steps[COUNT] }), make('dd', { textContent: now.count }),
+    make('dt', { textContent: shop.steps[0] }), make('dd', { textContent: now.count }),
     make('dt', { textContent: 'Όνομα' }), make('dd', { textContent: guest }),
     make('dt', { textContent: 'Σύνολο' }), make('dd', { textContent: total() })),
   make('p', { className: 'fine', textContent: 'Είναι δοκιμή: δεν χρεωθήκατε και κανένα κατάστημα δεν έχει ειδοποιηθεί.' }),
-  make('button', { type: 'button', className: 'primary', textContent: 'Νέα κράτηση', onclick: () => { Object.assign(now, { booked: false, chosen: null, reached: COUNT }); go(COUNT); } }))];
+  make('button', { type: 'button', className: 'primary', textContent: 'Νέα κράτηση', onclick: () => { Object.assign(now, { booked: false, chosen: null, reached: 0 }); go(0); } }))];
 
-$('steps').append(...shop.steps.map((_, i) => make('li', {}, make('button', { type: 'button', onclick: () => go(i) }, make('span'), make('b')))));
+$('steps').append(...BOOKING.map((_, i) => make('li', {}, make('button', { type: 'button', onclick: () => go(i) }, make('span'), make('b')))));
 
 // Η γραμμή με τα στάδια γράφει ό,τι έχει ήδη διαλέξει ο επισκέπτης και γυρνάει πίσω σε αυτό
 function renderSteps() {
-  const values = [now.count, `${now.day.short} ${now.day.dateNumber}`, clock(now.hour), now.chosen && fits(now.chosen) ? total() : '', ''];
+  const values = { count: shop.flow ? shop.amount(now.count) : now.count, day: `${now.day.short} ${now.day.dateNumber}`, hour: clock(now.hour), deal: now.chosen && fits(now.chosen) ? total() : '' };
   $('steps').hidden = now.booked;
+  $('steps').style.setProperty('--steps', flow().length);
+  [...$('steps').children].forEach((item, i) => { item.hidden = i >= flow().length; });
   $('steps').querySelectorAll('button').forEach((button, i) => {
     button.disabled = i > now.reached;
     if (i === now.step) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
-    button.querySelector('span').textContent = `${i + 1}. ${shop.steps[i]}`;
-    button.querySelector('b').textContent = i <= now.reached ? values[i] : '';
+    button.querySelector('span').textContent = `${i + 1}. ${shop.steps[i] ?? ''}`;
+    button.querySelector('b').textContent = i <= now.reached ? values[flow()[i]] ?? '' : '';
   });
 }
 
 function render({ notice = '', focus = true, enter = 'enter' } = {}) {
-  const views = [countView, dayView, hourView, () => dealView(notice), nameView];
+  const views = { count: countView, day: dayView, hour: hourView, deal: () => dealView(notice), name: nameView, idea: ideaView };
+  const done = shop.flow ? thanksView : doneView;
   $('step').className = enter;
-  $('step').replaceChildren(...(now.booked ? doneView() : views[now.step]()));
+  $('step').replaceChildren(...(now.booked ? done() : views[flow()[now.step]]()));
   renderSteps();
   show();
   if (!focus) return;
   $('step').querySelector('h2').focus({ preventScroll: true });
   // Στο κινητό: όσο διαλέγει ποσότητα, ημέρα και ώρα βλέπει και τη σκηνή που αλλάζει, μετά μόνο την κράτηση
-  const top = $(now.step <= HOUR ? 'spot' : 'booking');
+  const top = $(['count', 'day', 'hour'].includes(flow()[now.step]) ? 'spot' : 'booking');
   if (top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: 'start' });
 }
 
 function go(to) {
   let notice = '';
   // Αν άλλαξε ποσότητα, ημέρα ή ώρα, η προσφορά μπορεί να μην ισχύει πια
-  if (now.chosen && to >= DEAL && !fits(now.chosen)) {
+  const deal = flow().indexOf('deal');
+  if (now.chosen && to >= deal && !fits(now.chosen)) {
     notice = `Το «${now.chosen.title}» δεν είναι διαθέσιμο με αυτές τις επιλογές. Διαλέξτε κάτι από αυτά:`;
     now.chosen = null;
-    now.reached = to = DEAL;
+    now.reached = to = deal;
   }
   now.step = to;
   now.reached = Math.max(now.reached, to);
@@ -212,6 +261,7 @@ $('shops').append(...SHOPS.map(({ name }, i) => make('button', { type: 'button',
 function renderShop() {
   document.documentElement.dataset.shop = shop.id;
   $('title').textContent = shop.title;
+  $('note').textContent = shop.note ?? 'Στην Αθήνα, σε χαμηλότερη τιμή.';
   [...$('shops').children].forEach((button, i) => {
     if (i === index) button.setAttribute('aria-current', 'true');
     else button.removeAttribute('aria-current');
@@ -256,8 +306,8 @@ try {
   scene.setCount(now.count, true);
   if (index === 0) show();
   $('scene').classList.add('ready');
-  const { Bakery, Cafe, Patisserie } = await import('./stages.js');
-  scene.addStages([Bakery, Cafe, Patisserie]);
+  const { Bakery, Cafe, Patisserie, Mystery } = await import('./stages.js');
+  scene.addStages([Bakery, Cafe, Patisserie, Mystery]);
   if (index) scene.setShop(index);
   show();
 } catch (error) {

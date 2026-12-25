@@ -1,4 +1,4 @@
-// Οι σκηνές για φούρνο, καφετέρεια και ζαχαροπλαστείο. Το εστιατόριο είναι στο scene.js.
+// Οι σκηνές για φούρνο, καφετέρεια, ζαχαροπλαστείο και μυστήριο. Το εστιατόριο είναι στο scene.js.
 // Κάθε σκηνή έχει group, card, look, glow, view(), setCount(n, now) και step(dt).
 import * as THREE from 'three';
 import { Cloth, lathe, makeCard, mesh, mix, MOVE, calm } from './scene.js';
@@ -463,5 +463,100 @@ export class Patisserie extends Stage {
     this.crown.position.y = y + 0.006;
     this.stand.scale.set(this.now.plate, 1, this.now.plate);
     this.berries.step(k);
+  }
+}
+
+/* ---------- Μυστήριο: κάτι κρυμμένο κάτω από ύφασμα, που παίρνει το σχήμα του μαγαζιού που λείπει ---------- */
+
+// Τι υπάρχει κάτω από το ύφασμα. post: [x, z, ακτίνα, ύψος], block: [x, z, μισό πλάτος, μισό βάθος, ύψος, στροφή]
+const HIDDEN = {
+  other: { post: [[0, 0, 0.3, 0.82]], block: [] },
+  bar: { post: [[-0.36, -0.08, 0.05, 1.32], [-0.36, -0.08, 0.15, 0.86], [0.12, 0.2, 0.17, 0.66], [0.5, -0.12, 0.2, 0.8]], block: [] },
+  hair: { post: [[0, -0.3, 0.13, 1.38]], block: [[0, -0.3, 0.3, 0.05, 1.12, 0], [0, 0.08, 0.36, 0.3, 0.56, 0], [-0.42, 0.06, 0.03, 0.2, 0.76, 0], [0.42, 0.06, 0.03, 0.2, 0.76, 0]] },
+  flowers: { post: [[0, 0, 0.12, 1.24], [0.3, 0.1, 0.1, 1.02], [-0.3, 0.12, 0.1, 1.06], [0.16, -0.3, 0.1, 1.08], [-0.2, -0.28, 0.1, 1.0], [0.02, 0.36, 0.1, 0.9]], block: [] },
+  books: { post: [], block: [[-0.18, 0, 0.42, 0.3, 0.5, 0.15], [-0.2, 0, 0.34, 0.25, 0.84, -0.2], [0.56, 0.08, 0.1, 0.27, 0.98, 0.1]] },
+  gym: { post: [], block: [[-0.52, 0, 0.13, 0.34, 0.78, 0], [0.52, 0, 0.13, 0.34, 0.78, 0], [0, 0, 0.45, 0.04, 0.44, 0]] },
+};
+
+const DRAPE = 190, REACH = 1.24;
+
+export class Mystery extends Stage {
+  constructor() {
+    super('other', 0.12, [0.5, 2.2, 1.5]);
+    this.table.rotation.y = 0.32;
+    const drum = paint('#5b4185', 0.55), gold = paint('#d9ac5c', 0.24, { metalness: 1, envMapIntensity: 1.1 });
+    const velvet = new THREE.MeshPhysicalMaterial({ color: '#8d6bbd', roughness: 0.72, envMapIntensity: 0.5, side: THREE.DoubleSide, sheen: 0.8, sheenRoughness: 0.45, sheenColor: new THREE.Color('#d8c0f5') });
+    this.table.add(mesh(lathe([[0, FLOOR], [1.62, FLOOR], [1.62, FLOOR + 0.12], [1.46, FLOOR + 0.2], [1.42, -0.2], [1.5, -0.1], [1.5, 0], [0, 0]], 120), drum));
+    for (const [r, y] of [[1.5, -0.05], [1.49, FLOOR + 0.17]]) this.table.add(mesh(new THREE.TorusGeometry(r, 0.022, 12, 140).rotateX(Math.PI / 2), gold, 0, y, 0));
+
+    this.drape = new THREE.BufferGeometry();
+    const index = [], count = (DRAPE + 1) ** 2;
+    this.flat = [];
+    for (let i = 0; i <= DRAPE; i++) for (let j = 0; j <= DRAPE; j++) {
+      // Τετράγωνο πλέγμα που στρογγυλεύει στις άκρες
+      const u = (i / DRAPE) * 2 - 1, v = (j / DRAPE) * 2 - 1, a = Math.atan2(v, u), edge = REACH * (1 + Math.sin(a * 5 + 0.6) * 0.035 + Math.sin(a * 9) * 0.02);
+      this.flat.push([u * Math.sqrt(1 - (v * v) / 2) * edge, v * Math.sqrt(1 - (u * u) / 2) * edge]);
+      if (i < DRAPE && j < DRAPE) { const k = i * (DRAPE + 1) + j; index.push(k, k + 1, k + DRAPE + 1, k + 1, k + DRAPE + 2, k + DRAPE + 1); }
+    }
+    this.drape.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+    this.drape.setIndex(index);
+    this.table.add(mesh(this.drape, velvet));
+    this.shapes = {};
+
+    // Χρυσό ερωτηματικό που αιωρείται
+    const curve = new THREE.CatmullRomCurve3([[-0.15, 0.42], [-0.13, 0.55], [0, 0.62], [0.14, 0.54], [0.14, 0.4], [0.03, 0.29], [0, 0.2], [0, 0.14]].map(([x, y]) => new THREE.Vector3(x, y, 0)));
+    this.mark = new THREE.Group();
+    this.mark.add(mesh(new THREE.TubeGeometry(curve, 90, 0.043, 18), gold), mesh(new THREE.SphereGeometry(0.056, 28, 20), gold, 0, 0, 0));
+    for (const [x, y] of [[-0.15, 0.42], [0, 0.14]]) this.mark.add(mesh(new THREE.SphereGeometry(0.043, 18, 12), gold, x, y, 0));
+    this.table.add(this.mark);
+    this.card.group.position.set(0.42, 0.004, 1.26);
+    this.card.group.rotation.y = -this.table.rotation.y;
+    this.card.group.scale.setScalar(0.92);
+    this.time = 0;
+  }
+  // Ύψος του υφάσματος σε κάθε σημείο: τεντώνεται από την κορυφή προς τα κάτω και κάνει πτυχές στις πλαγιές
+  heights(kind) {
+    return this.shapes[kind] ??= Float32Array.from(this.flat, ([x, z]) => {
+      const { post, block } = HIDDEN[kind];
+      let top = 0;
+      const join = (h) => { const k = 0.09, m = Math.max(0, k - Math.abs(top - h)) / k; top = Math.max(top, h) + m * m * k * 0.25; };
+      const fall = (d, h) => join(h * Math.exp(-(Math.hypot(d, 0.035) - 0.035) * 5.2) - 0.02);
+      for (const [px, pz, r, h] of post) {
+        const d = Math.hypot(x - px, z - pz), a = Math.atan2(z - pz, x - px);
+        fall(Math.max(0, d - r) * (1 + Math.sin(a * 8 + px * 9) * 0.17 * Math.min(1, d * 4)), h - Math.min(d, r) ** 2 * 0.6);
+      }
+      for (const [bx, bz, w, deep, h, turn] of block) {
+        const c = Math.cos(turn), s = Math.sin(turn), u = (x - bx) * c + (z - bz) * s, v = (z - bz) * c - (x - bx) * s;
+        const out = Math.hypot(Math.max(0, Math.abs(u) - w), Math.max(0, Math.abs(v) - deep));
+        fall(out * (1 + Math.sin(Math.atan2(v, u) * 10 + bx * 5) * 0.16), h);
+      }
+      const a = Math.atan2(z, x), r = Math.hypot(x, z), low = Math.max(0, 1 - top / 0.3);
+      const ripple = (Math.sin(a * 13 + Math.sin(a * 4) * 1.6) * 0.5 + 0.5) * 0.05 * low * THREE.MathUtils.smoothstep(r, 0.45, 1.1);
+      return 0.012 + Math.max(0, top) + ripple;
+    });
+  }
+  sizes(kind) {
+    return { view: 4.7, mark: { other: 1.06, bar: 1.52, hair: 1.6, flowers: 1.44, books: 1.2, gym: 1.02 }[kind], size: kind === 'other' ? 1.25 : 0.92 };
+  }
+  arrange(kind) {
+    this.before = this.after ? Float32Array.from(this.drape.attributes.position.array.filter((_, i) => i % 3 === 1)) : this.heights(kind);
+    this.after = this.heights(kind);
+  }
+  pose(k) {
+    const pos = this.drape.attributes.position, lift = Math.sin(k * Math.PI) * 0.1; // το ύφασμα φουσκώνει λίγο την ώρα που αλλάζει
+    this.flat.forEach(([x, z], i) => { const h = mix(this.before[i], this.after[i], k); pos.setXYZ(i, x, h + lift * Math.min(1, h * 2.5), z); });
+    pos.needsUpdate = true;
+    this.drape.computeVertexNormals();
+    this.float();
+  }
+  float() {
+    this.mark.position.y = this.now.mark + 0.1 + Math.sin(this.time * 1.3) * 0.035;
+    this.mark.rotation.y = -this.table.rotation.y + Math.sin(this.time * 0.8) * 0.35;
+    this.mark.scale.setScalar(this.now.size);
+  }
+  step(dt) {
+    if (!calm.matches) this.time += dt;
+    super.step(dt);
+    if (this.now) this.float();
   }
 }

@@ -74,10 +74,12 @@ const PATISSERIE = [
 
 const morning = (...hours) => ({ name: 'Πρωί', hours }), noon = (...hours) => ({ name: 'Μεσημέρι', hours });
 const afternoon = (...hours) => ({ name: 'Απόγευμα', hours }), night = (...hours) => ({ name: 'Βράδυ', hours });
+const WISHES = { bar: 'Μπαρ', hair: 'Κομμωτήριο', flowers: 'Ανθοπωλείο', books: 'Βιβλιοπωλείο', gym: 'Γυμναστήριο', other: 'Κάτι άλλο' };
 const persons = (n) => (n === 1 ? '1 άτομο' : `${n} άτομα`);
 
 // Τα μαγαζιά με τη σειρά του slide. Για κάθε ένα υπάρχει σκηνή στο scene.js ή στο stages.js, με την ίδια σειρά,
 // και για κάθε ποσότητα στο counts χρειάζεται διάταξη στη σκηνή και σχέδιο στο main.js.
+// Το flow λέει ποια στάδια έχει. Αν λείπει, είναι τα πέντε στάδια της κράτησης.
 export const SHOPS = [
   {
     id: 'restaurant', name: 'Εστιατόριο', title: 'Το τραπέζι\u00a0σας, κλεισμένο και\u00a0πληρωμένο',
@@ -102,6 +104,13 @@ export const SHOPS = [
     steps: ['Άτομα', 'Ημέρα', 'Ώρα', 'Τούρτα', 'Όνομα'], ask: 'Για πόσα άτομα;', askHour: 'Τι ώρα θα περάσετε;', askDeal: 'Ποια τούρτα;',
     counts: [4, 6, 8, 10, 12, 16], count: 8, amount: persons, each: 'το άτομο', card: (n) => `τούρτα για ${n}`, other: 'Άλλη τούρτα', done: 'Η τούρτα σας κρατήθηκε',
     hours: [morning(9, 10, 11, 12), noon(13, 14, 15, 16), afternoon(17, 18, 19, 20)], hour: 17, deals: PATISSERIE,
+  },
+  {
+    // Ό,τι θα μπορούσε να είναι εδώ και δεν είναι ακόμα: ο επισκέπτης προτείνει αντί να κλείνει
+    id: 'mystery', name: 'Μυστήριο', title: 'Το μαγαζί που\u00a0λείπει', note: 'Θα μπορούσε να είναι εδώ. Ποιο είναι;',
+    flow: ['count', 'hour', 'idea'], steps: ['Είδος', 'Ώρα', 'Πρόταση'], ask: 'Τι κρύβεται εδώ;', askHour: 'Τι ώρα θα πηγαίνατε;',
+    counts: Object.keys(WISHES), count: 'other', amount: (kind) => WISHES[kind], card: (kind) => (kind === 'other' ? 'ποιο μαγαζί;' : WISHES[kind].toLocaleLowerCase('el')),
+    hours: [morning(9, 10, 11, 12), afternoon(15, 16, 17, 18), night(20, 21, 22, 23)], hour: 18, deals: [],
   },
 ];
 
