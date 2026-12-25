@@ -1,19 +1,20 @@
 <!DOCTYPE html>
-<html lang="el" data-version="396f355c2c">
+<html lang="el" data-shop="restaurant" data-version="204834f9a8">
 <head>
 <meta charset="utf-8">
-<title>Στρωμένο: κλεισμένα τραπέζια στην Αθήνα</title>
-<meta name="claude:search" content="Σελίδα για προπληρωμένα τραπέζια σε εστιατόρια της Αθήνας, για παρέες 2 έως 8 ατόμων. Διαλέγεις σε στάδια άτομα, ημέρα, ώρα και τραπέζι και κάνεις δοκιμαστική κράτηση. Στην κορυφή ένα τρισδιάστατο στρωμένο τραπέζι, σε μπορντό και λευκό, αλλάζει μέγεθος και καρέκλες με την παρέα και φως με την ώρα. Restaurant deals and booking landing page.">
+<title>Στρωμένο: εστιατόριο, φούρνος, καφές και γλυκό στην Αθήνα</title>
+<meta name="claude:search" content="Σελίδα για προπληρωμένες κρατήσεις σε εστιατόρια, φούρνους, καφετέριες και ζαχαροπλαστεία της Αθήνας. Με slide αλλάζεις μαγαζί και τρισδιάστατη σκηνή, και σε στάδια διαλέγεις ποσότητα, ημέρα, ώρα και προσφορά για δοκιμαστική κράτηση. Restaurant, bakery, cafe and patisserie deals booking landing page.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Προπληρωμένα γεύματα και δείπνα για παρέες 2 έως 8 ατόμων σε εστιατόρια της Αθήνας, με συγκεκριμένη ημέρα, ώρα και τελική τιμή.">
+<meta name="description" content="Προπληρωμένες κρατήσεις σε εστιατόρια, φούρνους, καφετέριες και ζαχαροπλαστεία της Αθήνας, με συγκεκριμένη ημέρα, ώρα και τελική τιμή.">
 <meta name="theme-color" content="#431021">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=396f355c2c">
+<link rel="stylesheet" href="style.css?v=204834f9a8">
 <script type="importmap">{ "imports": {
   "three": "./vendor/three.module.js",
-  "./js/data.js": "./js/data.js?v=396f355c2c",
-  "./js/scene.js": "./js/scene.js?v=396f355c2c"
+  "./js/data.js": "./js/data.js?v=204834f9a8",
+  "./js/scene.js": "./js/scene.js?v=204834f9a8",
+  "./js/stages.js": "./js/stages.js?v=204834f9a8"
 } }</script>
 <script>
 // Αν ο browser κράτησε παλιά σελίδα, τη φέρνει ξανά μία φορά
@@ -35,15 +36,19 @@ fetch(location.pathname, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '
     <nav aria-label="Κύριο μενού">
       <a href="#booking">Κράτηση</a>
       <a href="#how">Πώς λειτουργεί</a>
-      <a href="#restaurants">Για εστιατόρια</a>
+      <a href="#partners">Για καταστήματα</a>
     </nav>
   </header>
   <main class="intro" id="top">
     <div class="say">
-      <h1>Το τραπέζι&nbsp;σας, κλεισμένο και&nbsp;πληρωμένο</h1>
+      <h1 id="title">Το τραπέζι&nbsp;σας, κλεισμένο και&nbsp;πληρωμένο</h1>
       <p>Στην Αθήνα, σε χαμηλότερη τιμή.</p>
     </div>
-    <div id="spot"></div>
+    <div id="spot">
+      <div class="shops" id="shops" role="group" aria-label="Διαλέξτε μαγαζί"></div>
+      <button class="arrow" id="before" type="button" aria-label="Προηγούμενο μαγαζί"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="arrow" id="after" type="button" aria-label="Επόμενο μαγαζί"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
     <div class="booking" id="booking">
       <ol class="steps" id="steps" aria-label="Στάδια κράτησης"></ol>
       <div id="step"></div>
@@ -54,17 +59,17 @@ fetch(location.pathname, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '
 <section class="how" id="how">
   <h2>Κράτηση, όχι κουπόνι</h2>
   <ol>
-    <li><h3>Διαλέγετε τραπέζι</h3><p>Κάθε προσφορά έχει συγκεκριμένη ημέρα, ώρα και μενού. Ξέρετε από την αρχή τι θα φάτε και πότε.</p></li>
-    <li><h3>Πληρώνετε μία φορά</h3><p>Βλέπετε από πριν την τιμή ανά άτομο και το σύνολο της παρέας. Καλύπτει όσα γράφει το μενού.</p></li>
-    <li><h3>Πηγαίνετε στην ώρα σας</h3><p>Το τραπέζι είναι ήδη στο όνομά σας. Δεν χρειάζεται τηλεφώνημα ή εκτύπωση.</p></li>
+    <li><h3>Διαλέγετε μαγαζί και ώρα</h3><p>Κάθε προσφορά έχει συγκεκριμένη ημέρα, ώρα και περιεχόμενο. Ξέρετε από την αρχή τι θα πάρετε και πότε.</p></li>
+    <li><h3>Πληρώνετε μία φορά</h3><p>Βλέπετε από πριν την τιμή και το σύνολο. Καλύπτει όσα γράφει η προσφορά.</p></li>
+    <li><h3>Πηγαίνετε στην ώρα σας</h3><p>Η κράτηση είναι ήδη στο όνομά σας. Δεν χρειάζεται τηλεφώνημα ή εκτύπωση.</p></li>
   </ol>
-  <a class="primary" href="#booking">Κλείστε τραπέζι</a>
+  <a class="primary" href="#booking">Κάντε κράτηση</a>
 </section>
 
-<section class="restaurants" id="restaurants">
-  <h2>Έχετε εστιατόριο με ήσυχες καθημερινές;</h2>
+<section class="partners" id="partners">
+  <h2>Έχετε μαγαζί με ήσυχες ώρες;</h2>
   <div>
-    <p>Εσείς ορίζετε ποιες ώρες, πόσα τραπέζια και ποιο μενού. Εμείς φέρνουμε πελάτες που έχουν ήδη πληρώσει.</p>
+    <p>Εσείς ορίζετε ποιες ώρες, πόσες κρατήσεις και τι περιλαμβάνουν. Εμείς φέρνουμε πελάτες που έχουν ήδη πληρώσει.</p>
     <p>Οι πρώτες συνεργασίες ξεκινούν από μία περιοχή της Αθήνας.</p>
   </div>
 </section>
@@ -73,6 +78,6 @@ fetch(location.pathname, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '
   <b data-brand></b>
   <p>Σελίδα παρουσίασης σε δοκιμαστική λειτουργία. Οι προσφορές είναι παραδείγματα.</p>
 </footer>
-<script type="module" src="js/main.js?v=396f355c2c"></script>
+<script type="module" src="js/main.js?v=204834f9a8"></script>
 </body>
 </html>

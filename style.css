@@ -1,18 +1,29 @@
 @font-face { font-family: Commissioner; src: url(fonts/commissioner-greek.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0370-03FF; }
 @font-face { font-family: Commissioner; src: url(fonts/commissioner-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
 
+/* Κάθε μαγαζί έχει τα δικά του χρώματα, που αλλάζουν ομαλά μαζί με το slide */
+@property --main { syntax: '<color>'; inherits: true; initial-value: #5a1229; }
+@property --deep { syntax: '<color>'; inherits: true; initial-value: #431021; }
+@property --shade { syntax: '<color>'; inherits: true; initial-value: #380c1b; }
+@property --pale { syntax: '<color>'; inherits: true; initial-value: #f7eef0; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #e6c5cd; }
 :root {
   color-scheme: light;
-  --wine: #5a1229;
-  --deep: #431021;
-  --blush: #f7eef0;
+  --main: #5a1229; /* κουμπιά και τίτλοι σε λευκό */
+  --deep: #431021; /* φόντο της σκηνής */
+  --shade: #380c1b; /* σκιά κάτω από την κράτηση */
+  --pale: #f7eef0; /* ανοιχτό φόντο */
+  --muted: #e6c5cd; /* δευτερεύον κείμενο πάνω στο σκούρο */
   --ink: #261018;
   --soft: #6d545c;
   --line: #e2d3d7;
-  --rose: #e6c5cd; /* δευτερεύον κείμενο πάνω στο μπορντό */
+  transition: --main .9s, --deep .9s, --shade .9s, --pale .9s, --muted .9s;
   --side: clamp(20px, 4vw, 72px);
   --panel: clamp(560px, 47vw, 780px); /* η πλευρά της κράτησης, από την άκρη της οθόνης */
 }
+:root[data-shop=bakery] { --main: #6b3a12; --deep: #3a2113; --shade: #2e190d; --pale: #f9f2ea; --muted: #ebd2b8; --ink: #24160c; --soft: #6b5746; --line: #e6d8c9; }
+:root[data-shop=cafe] { --main: #145041; --deep: #12342c; --shade: #0c2821; --pale: #edf5f1; --muted: #bcdccf; --ink: #0e211b; --soft: #4c635b; --line: #cfe0d8; }
+:root[data-shop=patisserie] { --main: #26427a; --deep: #1a2a49; --shade: #13203a; --pale: #eff3fa; --muted: #c3d2ee; --ink: #111a2c; --soft: #505d75; --line: #d3dcec; }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.55 Commissioner, system-ui, sans-serif; overflow-x: clip; }
@@ -24,20 +35,20 @@ h3 { font-size: 19px; line-height: 1.3; font-weight: 650; }
 a { color: inherit; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; }
-:focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 3px; }
 .hero :focus-visible { outline-color: #fff; }
 .skip { position: absolute; left: -999px; z-index: 9; background: #fff; padding: 12px; }
 .skip:focus { left: 12px; top: 12px; }
 .fine { font-size: 14px; color: var(--soft); }
-.primary { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 6px; background: var(--wine); color: #fff; font-weight: 600; text-decoration: none; transition: background-color .15s; }
-.primary:hover { background: #7a1b39; }
+.primary { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 6px; background: var(--main); color: #fff; font-weight: 600; text-decoration: none; transition: background-color .15s; }
+.primary:hover { background: color-mix(in srgb, var(--main) 86%, #fff); }
 .primary:active { background: var(--deep); }
 
 .hero { position: relative; isolation: isolate; background: var(--deep); color: #fff; min-height: min(100svh, 980px); display: flex; flex-direction: column; overflow: hidden; }
 #scene { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; }
 #scene.ready { opacity: 1; }
 /* Σκουραίνει τη σκηνή κάτω από την κράτηση, για να διαβάζεται όποια ώρα κι αν δείχνει το φως */
-.hero::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #380c1b 0, #380c1bf2 calc(var(--panel) * .72), #380c1b00 calc(var(--panel) * 1.22)); pointer-events: none; }
+.hero::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, var(--shade) 0, color-mix(in srgb, var(--shade) 95%, transparent) calc(var(--panel) * .72), transparent calc(var(--panel) * 1.22)); pointer-events: none; }
 
 header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px var(--side); }
 .brand { font-size: 27px; text-decoration: none; }
@@ -48,8 +59,20 @@ nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
 .intro { flex: 1; display: grid; grid-template: 'say spot' auto 'booking spot' 1fr / calc(var(--panel) - var(--side) - 36px) minmax(0, 1fr); gap: clamp(18px, 4.4svh, 44px) 56px; padding: clamp(4px, 2.6svh, 28px) 20px 24px var(--side); }
 .say { grid-area: say; font-size: 20px; line-height: 1.35; }
 h1 { font-size: inherit; line-height: inherit; letter-spacing: 0; }
-.say p { color: var(--rose); }
-#spot { grid-area: spot; min-height: 520px; width: 100%; max-width: 800px; justify-self: center; }
+.say p { color: var(--muted); }
+#spot { grid-area: spot; min-height: 520px; width: 100%; max-width: 800px; justify-self: center; position: relative; touch-action: pan-y; cursor: grab; user-select: none; }
+#spot:active { cursor: grabbing; }
+
+/* Slide: τα μαγαζιά πάνω από τη σκηνή */
+.shops { position: absolute; inset: 0 56px auto; display: flex; justify-content: safe center; gap: 4px clamp(14px, 2vw, 30px); overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+.shops button { flex: none; min-height: 48px; padding: 0 2px; font-size: 18px; font-weight: 500; color: var(--muted); box-shadow: inset 0 -2px transparent; transition: color .2s, box-shadow .3s; }
+.shops button:hover { color: #fff; }
+.shops [aria-current] { color: #fff; font-weight: 650; box-shadow: inset 0 -2px #fff; }
+.arrow { position: absolute; top: 0; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: #ffffff1c; transition: background-color .2s; }
+.arrow:hover { background: #ffffff38; }
+.arrow svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#before { left: 0; }
+#after { right: 0; }
 
 /* Η κράτηση: όλα τα στάδια γίνονται εδώ, χωρίς αλλαγή σελίδας */
 .booking { grid-area: booking; scroll-margin-top: 16px; }
@@ -58,7 +81,7 @@ h1 { font-size: inherit; line-height: inherit; letter-spacing: 0; }
 
 .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .steps[hidden] { display: none; }
-.steps button { width: 100%; min-height: 58px; padding: 10px 0 0; border-top: 2px solid #ffffff38; text-align: left; line-height: 1.3; font-size: 15px; color: var(--rose); white-space: nowrap; transition: border-color .3s; }
+.steps button { width: 100%; min-height: 58px; padding: 10px 0 0; border-top: 2px solid #ffffff38; text-align: left; line-height: 1.3; font-size: 15px; color: var(--muted); white-space: nowrap; transition: border-color .3s; }
 .steps button:disabled { cursor: default; }
 .steps button:not(:disabled) { border-color: #fff; }
 .steps button:not(:disabled):hover span { text-decoration: underline; text-underline-offset: 4px; }
@@ -67,6 +90,10 @@ h1 { font-size: inherit; line-height: inherit; letter-spacing: 0; }
 
 #step { margin-top: clamp(14px, 4svh, 40px); display: flex; flex-direction: column; }
 #step.enter > * { animation: enter .35s cubic-bezier(.2, .7, .3, 1) backwards; }
+#step.from-right > *, #step.from-left > * { animation: slide .55s cubic-bezier(.2, .7, .2, 1) backwards; }
+#step.from-right { --side-shift: 70px; }
+#step.from-left { --side-shift: -70px; }
+@keyframes slide { from { opacity: 0; transform: translateX(var(--side-shift)); } }
 @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
 .pick { display: grid; margin-top: clamp(18px, 3.8svh, 36px); }
 .pick button { font-variant-numeric: tabular-nums; transition: background-color .2s, color .2s, box-shadow .2s, transform .2s; }
@@ -77,10 +104,11 @@ h1 { font-size: inherit; line-height: inherit; letter-spacing: 0; }
 .people button { min-height: clamp(104px, 16svh, 146px); padding: 8px; border-radius: 10px; background: #ffffff14; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .people b { font-size: 28px; font-weight: 600; line-height: 1.15; }
 .plan svg { display: block; height: clamp(50px, 8.4svh, 78px); fill: #ffffff2e; stroke: none; }
+.plan .dot { fill: currentColor; }
 .plan path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .people button:hover { background: #ffffff2b; }
-.people [aria-pressed=true], .people [aria-pressed=true]:hover { background: #fff; color: var(--wine); box-shadow: 0 10px 26px #1c040c80; }
-.people [aria-pressed=true] rect { fill: #ecd9de; }
+.people [aria-pressed=true], .people [aria-pressed=true]:hover { background: #fff; color: var(--main); box-shadow: 0 10px 26px #00000052; }
+.people [aria-pressed=true] rect { fill: color-mix(in srgb, var(--main) 18%, transparent); }
 
 /* Ημέρες: φύλλα ημερολογίου */
 .days { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
@@ -90,19 +118,19 @@ h1 { font-size: inherit; line-height: inherit; letter-spacing: 0; }
 .days .from { margin-top: 12px; padding-top: 10px; border-top: 1px solid #ffffff38; font-weight: 600; }
 .days .short { display: none; }
 .days button:hover { background: #ffffff2b; }
-.days [aria-pressed=true], .days [aria-pressed=true]:hover { background: #fff; color: var(--wine); box-shadow: 0 10px 26px #1c040c80; }
+.days [aria-pressed=true], .days [aria-pressed=true]:hover { background: #fff; color: var(--main); box-shadow: 0 10px 26px #00000052; }
 .days [aria-pressed=true] .from { border-color: var(--line); }
 
 .part { display: grid; grid-template-columns: 96px repeat(4, minmax(0, 1fr)); gap: 10px; align-items: center; }
 .part + .part { margin-top: 10px; }
 .part button { min-height: clamp(54px, 8.2svh, 72px); padding: 0; border-radius: 10px; font-size: 20px; font-weight: 600; background: #ffffff14; }
 .part button:not(:disabled):hover { background: #ffffff2b; }
-.part [aria-pressed=true], .part [aria-pressed=true]:not(:disabled):hover { background: #fff; color: var(--wine); box-shadow: 0 10px 26px #1c040c80; }
+.part [aria-pressed=true], .part [aria-pressed=true]:not(:disabled):hover { background: #fff; color: var(--main); box-shadow: 0 10px 26px #00000052; }
 .part button:disabled { opacity: .3; cursor: not-allowed; text-decoration: line-through; }
 
 .move { display: flex; align-items: center; gap: 26px; margin-top: clamp(14px, 3svh, 28px); }
-.move .primary { order: -1; min-width: 190px; min-height: 56px; background: #fff; color: var(--wine); font-size: 18px; }
-.move .primary:hover { background: var(--blush); }
+.move .primary { order: -1; min-width: 190px; min-height: 56px; background: #fff; color: var(--main); font-size: 18px; }
+.move .primary:hover { background: var(--pale); }
 .back { min-height: 44px; padding: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
 .back:hover { text-decoration-thickness: 2px; }
 
@@ -113,45 +141,45 @@ h1 { font-size: inherit; line-height: inherit; letter-spacing: 0; }
 .offer + .offer { box-shadow: 0 -1px #ffffff2e; }
 .offer:hover { background: #ffffff1c; }
 .what strong { display: block; font-size: 19px; font-weight: 600; }
-.offer small { font-size: 15px; color: var(--rose); }
+.offer small { font-size: 15px; color: var(--muted); }
 .cost { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cost > span { display: block; }
-.cost s { color: var(--rose); font-size: 16px; margin-right: 5px; }
+.cost s { color: var(--muted); font-size: 16px; margin-right: 5px; }
 .cost b { font-size: 26px; font-weight: 600; line-height: 1.1; }
 .go { padding: 9px 16px; border: 1px solid #ffffff90; border-radius: 8px; font-weight: 600; font-size: 16px; transition: background-color .15s, color .15s; }
-.offer:hover .go, .offer:focus-visible .go { background: #fff; color: var(--wine); }
+.offer:hover .go, .offer:focus-visible .go { background: #fff; color: var(--main); }
 
 /* Το χαρτί της κράτησης, σαν το καρτελάκι πάνω στο τραπέζι */
-.paper { background: #fff; color: var(--ink); border-radius: 12px; padding: clamp(18px, 3.2svh, 30px) 30px; box-shadow: 0 18px 50px #1c040c80; }
-.paper :focus-visible { outline-color: var(--wine); }
-.paper h2 { font-size: 29px; line-height: 1.15; color: var(--wine); }
+.paper { background: #fff; color: var(--ink); border-radius: 12px; padding: clamp(18px, 3.2svh, 30px) 30px; box-shadow: 0 18px 50px #00000052; }
+.paper :focus-visible { outline-color: var(--main); }
+.paper h2 { font-size: 29px; line-height: 1.15; color: var(--main); }
 .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-.top .back { margin: -10px 0; flex: none; color: var(--wine); }
+.top .back { margin: -10px 0; flex: none; color: var(--main); }
 .when { margin-top: 4px; color: var(--soft); }
 .menu { list-style: none; padding: 0; margin: clamp(12px, 2.4svh, 22px) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; line-height: 1.4; }
 .sum { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px 0; border-block: 1px solid var(--line); }
-.sum b { font-size: 34px; font-weight: 600; line-height: 1.2; color: var(--wine); font-variant-numeric: tabular-nums; }
+.sum b { flex: none; font-size: 34px; font-weight: 600; line-height: 1.2; color: var(--main); font-variant-numeric: tabular-nums; }
 form { display: grid; gap: 8px; margin-top: clamp(12px, 2.2svh, 22px); }
 label { font-weight: 600; }
 .line { display: flex; gap: 10px; }
 .line .primary { flex: none; }
-form input { flex: 1; height: 52px; padding: 0 14px; border: 1px solid #a98b94; border-radius: 6px; background: #fff; }
-.big { margin-top: clamp(10px, 2.4svh, 24px); font: 600 clamp(64px, 11svh, 104px)/1 Commissioner, sans-serif; letter-spacing: -.02em; color: var(--wine); font-variant-numeric: tabular-nums; }
+form input { flex: 1; height: 52px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--soft) 70%, #fff); border-radius: 6px; background: #fff; }
+.big { margin-top: clamp(10px, 2.4svh, 24px); font: 600 clamp(64px, 11svh, 104px)/1 Commissioner, sans-serif; letter-spacing: -.02em; color: var(--main); font-variant-numeric: tabular-nums; }
 dl { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 6px 16px; margin: clamp(12px, 2.4svh, 22px) 0; padding: clamp(12px, 2svh, 18px) 0; border-block: 1px solid var(--line); }
 dt { color: var(--soft); }
 dd { margin: 0; font-weight: 600; }
 .paper > .primary { margin-top: 16px; }
 
 section { padding: clamp(56px, 8vw, 104px) var(--side); }
-.how { background: var(--blush); }
+.how { background: var(--pale); }
 .how ol { counter-reset: step; list-style: none; padding: 0; margin-top: 40px; max-width: 1500px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 48px; }
-.how li { counter-increment: step; border-top: 2px solid var(--wine); padding-top: 18px; }
-.how li::before { content: counter(step); display: block; font-size: 34px; line-height: 1; margin-bottom: 26px; color: var(--wine); font-weight: 500; }
+.how li { counter-increment: step; border-top: 2px solid var(--main); padding-top: 18px; }
+.how li::before { content: counter(step); display: block; font-size: 34px; line-height: 1; margin-bottom: 26px; color: var(--main); font-weight: 500; }
 .how li p { margin-top: 8px; }
 .how > .primary { margin-top: 44px; }
-.restaurants { background: var(--wine); color: #fff; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 60px; }
-.restaurants div { font-size: 19px; display: grid; gap: 14px; }
-footer { background: var(--deep); color: #f3dfe4; padding: 34px var(--side); display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 30px; }
+.partners { background: var(--main); color: #fff; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 60px; }
+.partners div { font-size: 19px; display: grid; gap: 14px; }
+footer { background: var(--deep); color: var(--muted); padding: 34px var(--side); display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 30px; }
 footer b { font-size: 23px; color: #fff; }
 
 @media (min-width: 961px) and (max-height: 800px) {
@@ -166,15 +194,19 @@ footer b { font-size: 23px; color: #fff; }
 }
 @media (max-width: 960px) {
   .hero { min-height: 0; }
-  .hero::after { background: linear-gradient(#431021 4%, #43102100 24%); }
+  .hero::after { background: linear-gradient(var(--deep) 4%, transparent 24%); }
   .intro { display: block; padding: 0; }
   .say { padding-inline: var(--side); }
-  #spot { min-height: 0; max-width: none; height: clamp(250px, 68vw, 460px); margin: 2px 0 6px; }
-  .booking { background: linear-gradient(#380c1b00, #380c1bf2 28px); padding: 34px var(--side) 36px; scroll-margin-top: 0; }
+  #spot { min-height: 0; max-width: none; height: clamp(250px, 68vw, 460px); margin: 58px 0 6px; scroll-margin-top: 58px; }
+  .shops { inset: -54px 0 auto; padding-inline: var(--side); justify-content: safe center; }
+  .arrow { top: 44%; }
+  #before { left: 8px; }
+  #after { right: 8px; }
+  .booking { background: linear-gradient(transparent, color-mix(in srgb, var(--shade) 95%, transparent) 28px); padding: 34px var(--side) 36px; scroll-margin-top: 0; }
   .people { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .people button { min-height: 122px; }
   .plan svg { height: 60px; }
-  .how ol, .restaurants { grid-template-columns: minmax(0, 1fr); }
+  .how ol, .partners { grid-template-columns: minmax(0, 1fr); }
   .how li { display: grid; grid-template-columns: 44px minmax(0, 1fr); }
   .how li::before { grid-row: span 2; }
 }
@@ -182,6 +214,9 @@ footer b { font-size: 23px; color: #fff; }
   header { padding-block: 10px; }
   nav a:not(:first-child) { display: none; }
   .say { font-size: 17px; }
+  .shops { gap: 18px; }
+  .shops button { font-size: 16px; }
+  .arrow { width: 44px; height: 44px; }
   .booking h2 { font-size: 33px; }
   .steps { gap: 6px; }
   .steps button { min-height: 52px; font-size: 13px; letter-spacing: -.01em; }

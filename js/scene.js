@@ -1,14 +1,16 @@
-// Το στρωμένο τραπέζι της πρώτης οθόνης. Το φως ακολουθεί την ώρα που διαλέγει ο επισκέπτης.
+// Η σκηνή της πρώτης οθόνης: ένα μαγαζί τη φορά, με slide ανάμεσά τους. Το φως ακολουθεί την ώρα που διαλέγει ο επισκέπτης.
+// Εδώ είναι το στρωμένο τραπέζι του εστιατορίου, τα υπόλοιπα μαγαζιά είναι στο stages.js.
 import * as THREE from 'three';
 
 const FOV = 26;
-const MOVE = 1.1; // δευτερόλεπτα για να στρωθεί το νέο τραπέζι
-const WINE = '#431021';
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+export const MOVE = 1.1; // δευτερόλεπτα για να στρωθεί το νέο τραπέζι
+const SLIDE = 1.2; // δευτερόλεπτα για να περάσει το ένα μαγαζί στο άλλο
+const SPAN = 9; // απόσταση ανάμεσα σε δύο μαγαζιά
+export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-const lathe = (points, segments = 64) => new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), segments);
+export const lathe = (points, segments = 64) => new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), segments);
 
-function mesh(geometry, material, x = 0, y = 0, z = 0, shadow = true) {
+export function mesh(geometry, material, x = 0, y = 0, z = 0, shadow = true) {
   const m = new THREE.Mesh(geometry, material);
   m.position.set(x, y, z);
   m.castShadow = m.receiveShadow = shadow;
@@ -34,11 +36,11 @@ const LAYOUTS = {
   8: { half: [2.46, 1.06], corner: 10, view: 6.7, seats: [[2.46, 0, 0], [1.2, 1.06, HALF_PI], [0, 1.06, HALF_PI], [-1.2, 1.06, HALF_PI], [-2.46, 0, Math.PI], [-1.2, -1.06, -HALF_PI], [0, -1.06, -HALF_PI], [1.2, -1.06, -HALF_PI]], candle: [-1.05, 0], vase: [1, -0.04], card: [-0.12, 0] },
 };
 
-const mix = THREE.MathUtils.lerp;
+export const mix = THREE.MathUtils.lerp;
 const AROUND = 320, RINGS = 30, SAMPLES = 720;
 
 // Τραπεζομάντηλο: επίπεδο πάνω, με πτυχές που ανοίγουν όσο κατεβαίνει. Ξαναϋπολογίζεται όσο αλλάζει το τραπέζι.
-class Cloth {
+export class Cloth {
   constructor() {
     const index = [];
     for (let i = 0; i < RINGS; i++) {
@@ -102,6 +104,8 @@ const foldsFor = ({ half: [a, b] }) => Math.round((a + b) * 6.5);
 
 // Το φως μέσα στη μέρα: μεσημέρι, απόγευμα, χρυσή ώρα, σούρουπο, νύχτα. from είναι η θέση του ήλιου (ή του φεγγαριού).
 const DAYLIGHT = [
+  { hour: 7, color: '#ffb58c', sun: 3.6, ambient: 0.95, room: 0.5, fill: 0.85, candle: 0.9, from: [6.4, 5.4, -3.4] },
+  { hour: 9, color: '#ffdcb0', sun: 5, ambient: 1.4, room: 0.68, fill: 1, candle: 0.1, from: [4.6, 7, -3.6] },
   { hour: 12, color: '#fff6e8', sun: 5.4, ambient: 1.9, room: 0.85, fill: 1.15, candle: 0, from: [-3.2, 8.4, -2.6] },
   { hour: 15, color: '#ffe8c4', sun: 5.2, ambient: 1.5, room: 0.7, fill: 1, candle: 0.1, from: [-5.2, 7.4, -2.6] },
   { hour: 18, color: '#ffbd7d', sun: 4.8, ambient: 1.1, room: 0.55, fill: 0.9, candle: 0.5, from: [-6.5, 6.4, -2.2] },
@@ -110,7 +114,43 @@ const DAYLIGHT = [
   { hour: 23, color: '#6f8fe6', sun: 0.8, ambient: 0.36, room: 0.22, fill: 0.5, candle: 3.8, from: [-4.6, 7.4, -3.2] },
 ].map((key) => ({ ...key, color: new THREE.Color(key.color), from: new THREE.Vector3(...key.from) }));
 
-export class TableScene {
+// Χρώμα δωματίου για κάθε μαγαζί: βάθος και πάτωμα. Τα αντίστοιχα χρώματα της σελίδας είναι στο style.css.
+const ROOMS = [['#431021', '#6e2238'], ['#3a2113', '#6f4527'], ['#12342c', '#235e4e'], ['#1a2a49', '#33507f']].map((pair) => pair.map((c) => new THREE.Color(c)));
+
+const INKS = ['#4a0f22', '#4a2708', '#0f3a2f', '#1c2f55'];
+
+// Καρτελάκι με την ώρα και την επιλογή
+export function makeCard() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 768;
+  canvas.height = 440;
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const paper = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, side: THREE.DoubleSide, envMapIntensity: 0.6 });
+  const printed = paper.clone();
+  printed.map = map;
+  const group = new THREE.Group(), sheet = new THREE.PlaneGeometry(0.56, 0.32);
+  const front = mesh(sheet, printed, 0, 0.143, 0.071), rear = mesh(sheet, paper, 0, 0.143, -0.071);
+  front.rotation.x = -0.46;
+  rear.rotation.x = 0.46;
+  group.add(front, rear);
+  const write = (time, label, ink) => {
+    const c = canvas.getContext('2d');
+    c.fillStyle = '#ffffff';
+    c.fillRect(0, 0, 768, 440);
+    c.fillStyle = ink;
+    c.textAlign = 'center';
+    c.font = '600 210px Commissioner, sans-serif';
+    c.fillText(time, 384, 242);
+    c.font = '500 74px Commissioner, sans-serif';
+    c.fillText(label, 384, 354);
+    map.needsUpdate = true;
+  };
+  return { group, write };
+}
+
+export class ShopScene {
   // canvas γεμίζει το hero, spot είναι ο χώρος όπου πρέπει να κάθεται το τραπέζι
   constructor(canvas, spot) {
     this.canvas = canvas;
@@ -133,6 +173,12 @@ export class TableScene {
     this.buildLights();
     this.places = [];
     this.setParty(2, true);
+    this.stages = [{
+      group: this.restaurant, card: this.card, look: -0.22, glow: new THREE.Vector3(),
+      view: () => this.state.view, setCount: (n, now) => this.setParty(n, now), step: (dt) => this.stepMove(dt),
+    }];
+    this.shop = 0;
+    this.slide = null;
 
     this.visible = true;
     new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; }).observe(canvas);
@@ -163,8 +209,8 @@ export class TableScene {
   }
 
   buildRoom() {
-    this.scene.background = new THREE.Color(WINE);
-    this.scene.fog = new THREE.Fog(WINE, 12, 26);
+    this.scene.background = ROOMS[0][0].clone();
+    this.scene.fog = new THREE.Fog('#431021', 12, 26);
     const floor = mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: '#6e2238', roughness: 0.9, envMapIntensity: 0.3, dithering: true }), 0, -1.75, 0);
     floor.rotation.x = -Math.PI / 2;
     floor.castShadow = false;
@@ -228,7 +274,8 @@ export class TableScene {
     this.flame = mesh(lathe([[0, 0], [0.013, 0.014], [0.016, 0.032], [0.009, 0.066], [0, 0.098]], 20), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc27a').multiplyScalar(2.4) }), 0, 0.505, 0, false);
     this.candleLight = new THREE.PointLight('#ff9d4d', 1, 9, 1.7);
     this.candleLight.position.set(0, 0.66, 0);
-    candle.add(this.flame, this.candleLight);
+    candle.add(this.flame);
+    this.scene.add(this.candleLight);
     table.add(candle);
 
     // Κλαδί ελιάς σε μικρό βάζο
@@ -248,26 +295,15 @@ export class TableScene {
     });
     table.add(vase);
     this.table = table;
-    this.scene.add(table);
+    this.restaurant = new THREE.Group();
+    this.restaurant.add(table);
+    this.scene.add(this.restaurant);
 
-    this.card = document.createElement('canvas');
-    this.card.width = 768;
-    this.card.height = 440;
-    this.cardTexture = new THREE.CanvasTexture(this.card);
-    this.cardTexture.colorSpace = THREE.SRGBColorSpace;
-    this.cardTexture.anisotropy = 8;
-    const paper = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, side: THREE.DoubleSide, envMapIntensity: 0.6 });
-    const printed = paper.clone();
-    printed.map = this.cardTexture;
-    const tent = new THREE.Group();
-    tent.rotation.y = -table.rotation.y; // κοιτάζει πάντα την κάμερα
-    const sheet = new THREE.PlaneGeometry(0.56, 0.32);
-    const front = mesh(sheet, printed, 0, 0.143, 0.071), rear = mesh(sheet, paper, 0, 0.143, -0.071);
-    front.rotation.x = -0.46;
-    rear.rotation.x = 0.46;
-    tent.add(front, rear);
-    table.add(tent);
-    this.props = { candle, vase, card: tent };
+    this.card = makeCard();
+    this.card.group.rotation.y = -table.rotation.y; // κοιτάζει πάντα την κάμερα
+    table.add(this.card.group);
+    this.candle = candle;
+    this.props = { candle, vase, card: this.card.group };
   }
 
   buildLights() {
@@ -367,25 +403,61 @@ export class TableScene {
       setting.scale.setScalar(Math.max(0.001, set));
     }
     if (t === 1) this.move = null;
-    this.frameView();
   }
 
-  setCard(time, people) {
-    const c = this.card.getContext('2d');
-    c.fillStyle = '#ffffff';
-    c.fillRect(0, 0, 768, 440);
-    c.fillStyle = '#4a0f22';
-    c.textAlign = 'center';
-    c.font = '600 210px Commissioner, sans-serif';
-    c.fillText(time, 384, 242);
-    c.font = '500 74px Commissioner, sans-serif';
-    c.fillText(`τραπέζι για ${people}`, 384, 354);
-    this.cardTexture.needsUpdate = true;
+  // Η ώρα της ημέρας, από 7 έως 23. Το φως περνάει από όλες τις ενδιάμεσες ώρες.
+  setHour(hour) { this.hourGoal = hour; this.dirty = true; }
+
+  // Τα υπόλοιπα μαγαζιά χτίζονται αφού φανεί το πρώτο
+  addStages(kinds) {
+    for (const Kind of kinds) {
+      const stage = new Kind();
+      stage.setCount(stage.first, true);
+      stage.group.visible = false;
+      this.scene.add(stage.group);
+      this.stages.push(stage);
+    }
+    this.renderer.compileAsync(this.scene, this.camera).catch(() => {});
+  }
+
+  setCount(n, now) { this.stages[this.goalShop ?? this.shop]?.setCount(n, now); this.dirty = true; }
+
+  setCard(time, label) {
+    this.stages[this.goalShop ?? this.shop]?.card.write(time, label, INKS[this.goalShop ?? this.shop]);
     this.dirty = true;
   }
 
-  // Η ώρα της ημέρας, από 12 έως 23. Το φως περνάει από όλες τις ενδιάμεσες ώρες.
-  setHour(hour) { this.hourGoal = hour; this.dirty = true; }
+  // side: 1 όταν το νέο μαγαζί έρχεται από δεξιά, -1 από αριστερά. Πριν χτιστεί η σκηνή του απλώς περιμένει.
+  setShop(index, side = 1) {
+    this.goalShop = index;
+    this.side = side;
+    this.dirty = true;
+  }
+
+  stepSlide(dt) {
+    if (!this.slide && this.stages[this.goalShop] && this.goalShop !== this.shop) this.slide = { from: this.shop, to: this.goalShop, side: this.side, t: calm.matches ? 1 : 0 };
+    const slide = this.slide;
+    if (slide) {
+      // Αν ζητηθεί άλλο μαγαζί στη μέση, το τωρινό πέρασμα τελειώνει πιο γρήγορα
+      slide.t = Math.min(1, slide.t + (dt / SLIDE) * (this.goalShop === slide.to ? 1 : 3));
+      if (slide.t === 1) { this.shop = slide.to; this.slide = null; if (this.goalShop !== this.shop) this.dirty = true; }
+    }
+    const { from, to, side, t } = this.slide ?? { from: this.shop, to: this.shop, side: 1, t: 1 };
+    const k = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+    this.stages.forEach((stage, i) => { stage.group.visible = i === from || i === to; });
+    this.stages[from].group.position.x = -side * k * SPAN;
+    this.stages[to].group.position.x = side * (1 - k) * SPAN;
+    const a = this.stages[from], b = this.stages[to];
+    this.candle.getWorldPosition(this.stages[0].glow).y = 0.66;
+    this.stages[0].glow.x -= this.restaurant.position.x;
+    this.candleLight.position.lerpVectors(a.glow, b.glow, k);
+    this.view = mix(a.view(), b.view(), k);
+    this.lookY = mix(a.look, b.look, k);
+    this.scene.background.lerpColors(ROOMS[from][0], ROOMS[to][0], k);
+    this.scene.fog.color.copy(this.scene.background);
+    this.floor.material.color.lerpColors(ROOMS[from][1], ROOMS[to][1], k);
+    this.frameView();
+  }
 
   layout() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
@@ -395,7 +467,7 @@ export class TableScene {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.setViewOffset(w, h, w / 2 - (box.left - base.left + box.width / 2), h / 2 - (box.top - base.top + box.height / 2), w, h);
-    this.frameView();
+    this.stepSlide(0);
     this.dirty = true;
     if (this.last !== undefined) this.draw(); // το νέο μέγεθος αδειάζει τον καμβά, οπότε ζωγραφίζουμε αμέσως
   }
@@ -403,7 +475,7 @@ export class TableScene {
   // Η κάμερα απομακρύνεται όσο χρειάζεται για να χωράει το τραπέζι
   frameView() {
     if (!this.zoom) return;
-    this.distance = this.zoom * this.state.view;
+    this.distance = this.zoom * this.view;
     this.scene.fog.near = this.distance + 2;
     this.scene.fog.far = this.distance + 15;
   }
@@ -412,7 +484,9 @@ export class TableScene {
     if (!this.visible) { this.last = time; return; }
     if (calm.matches && !this.dirty) return;
     this.dirty = false;
-    this.stepMove(Math.min(0.05, time - (this.last ?? time)));
+    const dt = Math.min(0.05, time - (this.last ?? time));
+    this.stepSlide(dt);
+    for (const stage of this.stages) if (stage.group.visible) stage.step(dt);
     this.last = time;
     this.hour += (this.hourGoal - this.hour) * (calm.matches ? 1 : 0.045);
     if (!calm.matches) this.turn.lerp(this.look, 0.04);
@@ -423,8 +497,8 @@ export class TableScene {
   draw() {
     const yaw = this.turn.x * 0.1, pitch = 0.66 + this.turn.y * 0.04;
     this.camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(this.distance);
-    this.camera.position.y -= 0.22;
-    this.camera.lookAt(0, -0.22, 0);
+    this.camera.position.y += this.lookY;
+    this.camera.lookAt(0, this.lookY, 0);
     this.renderer.render(this.scene, this.camera);
   }
 
