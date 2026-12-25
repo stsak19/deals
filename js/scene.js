@@ -388,6 +388,7 @@ export class TableScene {
     this.camera.setViewOffset(w, h, w / 2 - (box.left - base.left + box.width / 2), h / 2 - (box.top - base.top + box.height / 2), w, h);
     this.frameView();
     this.dirty = true;
+    if (this.last !== undefined) this.draw(); // το νέο μέγεθος αδειάζει τον καμβά, οπότε ζωγραφίζουμε αμέσως
   }
 
   // Η κάμερα απομακρύνεται όσο χρειάζεται για να χωράει το τραπέζι
@@ -408,7 +409,10 @@ export class TableScene {
     this.evening += (this.eveningGoal - this.evening) * ease;
     if (!calm.matches) this.turn.lerp(this.look, 0.04);
     this.light(this.evening, calm.matches ? 0 : time);
+    this.draw();
+  }
 
+  draw() {
     const yaw = this.turn.x * 0.1, pitch = 0.66 + this.turn.y * 0.04;
     this.camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(this.distance);
     this.camera.position.y -= 0.22;

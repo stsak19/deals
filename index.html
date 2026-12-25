@@ -13,48 +13,31 @@
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body>
-<a class="skip" href="#tables">Στα τραπέζια</a>
+<a class="skip" href="#booking">Στην κράτηση</a>
 
 <div class="hero">
   <canvas id="scene" aria-hidden="true"></canvas>
   <header>
     <a class="brand" href="#top" data-brand></a>
     <nav aria-label="Κύριο μενού">
-      <a href="#tables">Τραπέζια</a>
+      <a href="#booking">Κράτηση</a>
       <a href="#how">Πώς λειτουργεί</a>
       <a href="#restaurants">Για εστιατόρια</a>
     </nav>
   </header>
   <main class="intro" id="top">
     <div class="say">
-      <h1>Το τραπέζι&nbsp;σας, κλεισμένο και πληρωμένο</h1>
-      <p>Επιλεγμένα εστιατόρια της Αθήνας, από Κυριακή έως Πέμπτη, σε χαμηλότερη τιμή. Διαλέγετε ώρα, πληρώνετε μία φορά και το τραπέζι σάς περιμένει.</p>
+      <h1>Το τραπέζι&nbsp;σας, κλεισμένο και&nbsp;πληρωμένο</h1>
+      <p>Δείπνα στην Αθήνα, σε χαμηλότερη τιμή.</p>
     </div>
     <div id="spot"></div>
-    <div class="finder">
-      <div class="party"><span id="partyA">Πόσοι θα είστε;</span><div role="group" aria-labelledby="partyA" data-parties></div></div>
-      <div class="nights" role="group" aria-label="Βραδιά" data-nights></div>
-      <label for="hour">Από τις <output id="hourValue" for="hour"></output></label>
-      <input id="hour" type="range" min="1170" max="1320" step="15" value="1170">
-      <a class="primary" id="see" href="#tables"></a>
+    <div class="booking" id="booking">
+      <div class="party"><span id="partyLabel">Πόσοι θα είστε;</span><div id="parties" role="group" aria-labelledby="partyLabel"></div></div>
+      <div class="nights" id="nights" role="group" aria-label="Ποια βραδιά;"></div>
+      <div id="step" aria-live="polite"></div>
     </div>
   </main>
 </div>
-
-<section class="tables" id="tables" aria-labelledby="listTitle">
-  <div class="head">
-    <div>
-      <h2 id="listTitle"></h2>
-      <p><span id="listCount" role="status"></span> <button id="all" type="button" hidden>Όλες οι ώρες</button></p>
-    </div>
-    <div class="pick">
-      <div class="party"><span id="partyB">Πόσοι θα είστε;</span><div role="group" aria-labelledby="partyB" data-parties></div></div>
-      <div class="nights" role="group" aria-label="Βραδιά" data-nights></div>
-    </div>
-  </div>
-  <div id="deals"></div>
-  <p class="fine">Οι προσφορές είναι παραδείγματα. Οι τιμές της λίστας είναι ανά άτομο.</p>
-</section>
 
 <section class="how" id="how">
   <h2>Κράτηση, όχι κουπόνι</h2>
@@ -63,6 +46,7 @@
     <li><h3>Πληρώνετε μία φορά</h3><p>Βλέπετε από πριν την τιμή ανά άτομο και το σύνολο της παρέας. Καλύπτει όσα γράφει το μενού.</p></li>
     <li><h3>Πηγαίνετε στην ώρα σας</h3><p>Το τραπέζι είναι ήδη στο όνομά σας. Δεν χρειάζεται τηλεφώνημα ή εκτύπωση.</p></li>
   </ol>
+  <a class="primary" href="#booking">Κλείστε τραπέζι</a>
 </section>
 
 <section class="restaurants" id="restaurants">
@@ -75,7 +59,7 @@
 
 <footer>
   <b data-brand></b>
-  <p>Σελίδα παρουσίασης σε δοκιμαστική λειτουργία.</p>
+  <p>Σελίδα παρουσίασης σε δοκιμαστική λειτουργία. Οι προσφορές είναι παραδείγματα.</p>
 </footer>
 <script type="module" src="js/main.js"></script>
 </body>
