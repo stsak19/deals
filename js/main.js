@@ -52,7 +52,7 @@ function option(label, selected, pick, ...children) {
 
 const peopleView = () => [
   heading('Πόσοι θα είστε;'),
-  make('div', { className: 'pick people' }, ...PARTIES.map((n) => option(`${n} άτομα`, n === people, () => { people = n; }, make('b', { textContent: n }), 'άτομα'))),
+  make('div', { className: 'pick people' }, ...PARTIES.map((n) => option(`${n} άτομα`, n === people, () => { people = n; }, make('b', { textContent: n })))),
   move(next()),
 ];
 
@@ -60,7 +60,8 @@ const dayView = () => [
   heading('Ποια ημέρα;'),
   make('div', { className: 'pick days' }, ...DAYS.map((d) => {
     const from = Math.min(...d.deals.filter((deal) => deal.max >= people).map((deal) => deal.now));
-    return option(`${d.dateText}, από ${from} ευρώ το άτομο`, d === day, () => { day = d; }, make('b', { textContent: d.dateText }), make('span', {}, `από €${from}`, make('span', { className: 'each', textContent: ' το άτομο' })));
+    return option(`${d.dateText}, από ${from} ευρώ το άτομο`, d === day, () => { day = d; }, make('span', { className: 'long', textContent: d.name }), make('span', { className: 'short', textContent: d.short }),
+      make('b', { textContent: d.dateNumber }), make('span', { className: 'long', textContent: d.month }), make('span', { className: 'from', textContent: `από €${from}` }));
   })),
   move(next()),
 ];
@@ -70,6 +71,7 @@ function hourView() {
     make('span', { textContent: name }),
     ...hours.map((h) => {
       const button = option(clock(h), h === hour, () => { hour = h; }, clock(h));
+      button.className = `h${h}`; // κάθε ώρα έχει το χρώμα του ουρανού της
       button.disabled = !day.deals.some((deal) => fits(deal, h));
       button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !button.disabled) show(h); });
       return button;
@@ -105,26 +107,25 @@ function nameView() {
     booked = true;
     render();
   });
-  return [
+  return [make('div', { className: 'paper' },
     make('div', { className: 'top' }, heading(deal.title), make('button', { type: 'button', className: 'back', textContent: 'Άλλο τραπέζι', onclick: () => go(TABLE) })),
     make('p', { className: 'when', textContent: `${deal.place}, ${day.dateText} στις ${clock(hour)}` }),
     make('ul', { className: 'menu' }, ...menuFor(deal, people).map((line) => make('li', { textContent: line }))),
     make('p', { className: 'sum' }, make('span', { textContent: `${people} άτομα με €${deal.now} το άτομο` }), make('b', { textContent: `€${deal.now * people}` })),
-    form,
-  ];
+    form)];
 }
 
-const doneView = () => [
+const doneView = () => [make('div', { className: 'paper' },
   heading('Το τραπέζι σας κρατήθηκε'),
   make('p', { className: 'when', textContent: `${chosen.title}, ${chosen.place}` }),
+  make('p', { className: 'big', ariaHidden: 'true', textContent: clock(hour) }),
   make('dl', {},
     make('dt', { textContent: 'Πότε' }), make('dd', { textContent: `${day.dateText} στις ${clock(hour)}` }),
     make('dt', { textContent: 'Άτομα' }), make('dd', { textContent: people }),
     make('dt', { textContent: 'Όνομα' }), make('dd', { textContent: guest }),
     make('dt', { textContent: 'Σύνολο' }), make('dd', { textContent: `€${chosen.now * people}` })),
   make('p', { className: 'fine', textContent: 'Είναι δοκιμή: δεν χρεωθήκατε και κανένα εστιατόριο δεν έχει ειδοποιηθεί.' }),
-  make('button', { type: 'button', className: 'primary', textContent: 'Νέα κράτηση', onclick: () => { booked = false; chosen = null; reached = PEOPLE; go(PEOPLE); } }),
-];
+  make('button', { type: 'button', className: 'primary', textContent: 'Νέα κράτηση', onclick: () => { booked = false; chosen = null; reached = PEOPLE; go(PEOPLE); } }))];
 
 const NAMES = ['Άτομα', 'Ημέρα', 'Ώρα', 'Τραπέζι', 'Όνομα'];
 $('steps').append(...NAMES.map((name, i) => make('li', {}, make('button', { type: 'button', onclick: () => go(i) }, make('span', { textContent: `${i + 1}. ${name}` }), make('b')))));
@@ -147,6 +148,7 @@ function render({ notice = '', focus = true } = {}) {
   renderSteps();
   show();
   if (!focus) return;
+  $('step').classList.add('enter');
   $('step').querySelector('h2').focus({ preventScroll: true });
   // Στο κινητό: όσο διαλέγει άτομα, ημέρα και ώρα βλέπει και το τραπέζι που αλλάζει, μετά μόνο την κράτηση
   const top = $(step <= HOUR ? 'spot' : 'booking');

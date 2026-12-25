@@ -78,6 +78,7 @@ for (const day of DAYS) {
   const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + ahead);
   day.ahead = ahead;
   day.dateNumber = date.getDate();
+  day.month = MONTHS[date.getMonth()];
   day.dateText = `${day.name} ${date.getDate()} ${MONTHS[date.getMonth()]}`;
 }
 DAYS.sort((a, b) => a.ahead - b.ahead);
